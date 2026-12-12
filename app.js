@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s);
 const app = $("#app"), root = document.documentElement;
 let lang = "ar";
-let q = "", cat = ""; // حالة البحث والفلترة بصفحة الشروحات
+let q = "", cat = "";
 try { lang = localStorage.getItem("lang") || "ar"; } catch (e) {}
 
 const L = x => (x && !Array.isArray(x) && typeof x === "object") ? x[lang] : x; // يختار النص حسب اللغة
@@ -9,8 +9,6 @@ const T = k => UI[lang][k];
 const IC = {
   l: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
   r: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
-  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>',
-  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486A9 9 0 1 1 11.514 3.015a7 7 0 0 0 9.471 9.471Z"/></svg>',
   tg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
   chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
   ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>',
@@ -65,7 +63,7 @@ const views = {
   home: () => `
 <section class="hero">
   <div class="avatar"><img src="${SITE.photo}" alt="${SITE.name}"></div>
-  <h1>${SITE.name}</h1>
+  <h1 class="nm" aria-label="${SITE.name}"><span class="nm-t" aria-hidden="true">${[...SITE.name].map((ch, i) => ch === " " ? '<span class="sp"> </span>' : `<span class="ch" style="--k:${i}">${ch}</span>`).join("")}</span><span class="nm-box" aria-hidden="true"><i></i><i></i><i></i><i></i></span></h1>
   <p class="role">${SITE.role}</p>
   <p class="bio">${L(SITE.bio)}</p>
   <div class="btns">
@@ -84,24 +82,12 @@ ${cats().length > 1 ? `<div class="chips">${chips()}</div>` : ""}
 <div class="tl">${list()}</div></section>`
 };
 
-function updateThemeButton() {
-  const dark = root.dataset.theme === "dark";
-  const button = $("#theme");
-  const label = lang === "ar"
-    ? (dark ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن")
-    : (dark ? "Switch to light mode" : "Switch to dark mode");
-  button.innerHTML = dark ? IC.sun : IC.moon;
-  button.setAttribute("aria-label", label);
-  button.title = label;
-}
-
 function setLang(l) {
   lang = l;
   root.lang = l;
   root.dir = l === "ar" ? "rtl" : "ltr";
   $("#lang").textContent = l === "ar" ? "EN" : "ع";
   $("#nav").innerHTML = ["home", "projects", "learn", "contact"].map(k => `<a href="#${k}">${T("nav_" + k)}</a>`).join("");
-  updateThemeButton();
 }
 
 // سلايدرات "جرّب بنفسك" + زر نسخ الكود
@@ -139,6 +125,42 @@ function initTutorial(t) {
     if (navigator.share) navigator.share({ title: L(t.title), url: location.href }).catch(() => {});
     else copyText(location.href, $("#share"), T("share"));
   };
+}
+
+// تأثير الاسم: تدرّج بألوان الموقع + مربع تحديد بيمشي حرف حرف من اليسار لليمين
+let nameT;
+function initName() {
+  clearInterval(nameT);
+  const h = $(".nm");
+  if (!h) return;
+  const chars = [...h.querySelectorAll(".ch")], box = h.querySelector(".nm-box");
+  // قياس موقع كل حرف حتى يكمل التدرج بين الحروف بشكل متصل
+  const metrics = () => {
+    const nr = h.getBoundingClientRect();
+    h.style.setProperty("--tw", nr.width + "px");
+    chars.forEach(c => c.style.setProperty("--x", c.getBoundingClientRect().left - nr.left + "px"));
+  };
+  metrics();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(metrics);
+  addEventListener("resize", metrics);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let busy = false;
+  const place = i => {
+    const hr = h.getBoundingClientRect(), r = chars[i].getBoundingClientRect();
+    box.style.cssText = `left:${r.left - hr.left - 3}px;top:${r.top - hr.top + r.height * 0.14}px;width:${r.width + 6}px;height:${r.height * 0.72}px`;
+    chars.forEach((x, j) => x.classList.toggle("on", j === i));
+  };
+  const sweep = async () => {
+    if (busy || !document.body.contains(h)) return;
+    busy = true; h.classList.add("run");
+    for (let i = 0; i < chars.length; i++) { place(i); await new Promise(r => setTimeout(r, 170)); }
+    h.classList.remove("run"); chars.forEach(x => x.classList.remove("on"));
+    busy = false;
+  };
+  setTimeout(sweep, 1100);
+  nameT = setInterval(sweep, 7000);
+  h.addEventListener("touchstart", sweep, { passive: true });
+  h.addEventListener("mouseenter", sweep);
 }
 
 // بحث وفلترة الشروحات
@@ -180,6 +202,7 @@ function render() {
   reveal();
   if (t) initTutorial(t);
   initLearn();
+  initName();
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.hash === "#" + p));
   $("#nav").classList.remove("open");
   scrollTo(0, 0);
@@ -202,7 +225,6 @@ $("#theme").onclick = () => {
   const t = root.dataset.theme === "dark" ? "light" : "dark";
   root.dataset.theme = t;
   try { localStorage.setItem("theme", t); } catch (e) {}
-  updateThemeButton();
 };
 $("#lang").onclick = () => {
   const l = lang === "ar" ? "en" : "ar";
