@@ -93,6 +93,18 @@ body::before {
   font-size: 18px;
   cursor: pointer;
 }
+#theme {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+#theme svg {
+  width: 26px;
+  height: 26px;
+  color: var(--ac2);
+}
 nav {
   position: fixed;
   top: 62px;
