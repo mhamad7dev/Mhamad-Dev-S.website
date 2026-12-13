@@ -1,42 +1,32 @@
 const $ = s => document.querySelector(s);
 const app = $("#app"), root = document.documentElement;
 let lang = "ar";
-let q = "", cat = "";
+let q = "", cat = ""; // حالة البحث والفلترة بصفحة الشروحات
 try { lang = localStorage.getItem("lang") || "ar"; } catch (e) {}
 
 const L = x => (x && !Array.isArray(x) && typeof x === "object") ? x[lang] : x; // يختار النص حسب اللغة
 const T = k => UI[lang][k];
 const IC = {
+  sun: '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+  moon: '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
   l: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
   r: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
   tg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
   chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
   ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>',
-  gh: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>',
-  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>',
-  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.1 15.1A8.5 8.5 0 0 1 8.9 3.9 8.5 8.5 0 1 0 20.1 15.1Z"/></svg>'
-};
-const updateThemeButton = () => {
-  const dark = root.dataset.theme === "dark";
-  const label = lang === "ar"
-    ? (dark ? "التبديل للوضع الفاتح" : "التبديل للوضع الداكن")
-    : (dark ? "Switch to light mode" : "Switch to dark mode");
-  const button = $("#theme");
-  button.innerHTML = dark ? IC.sun : IC.moon;
-  button.setAttribute("aria-label", label);
-  button.title = label;
+  gh: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
 };
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const card = p => `
 <article class="card proj">
-  <img src="${p.img}" alt="${p.title}" loading="lazy" decoding="async">
+  <img src="${p.img}" alt="${p.title}" loading="lazy" decoding="async"${p.fit ? ` style="object-fit:${p.fit};object-position:center"` : ""}>
   <div class="pb">
     <h3>${p.title}</h3>
     <p>${L(p.desc)}</p>
     <div class="tags">${p.tags.map(t => `<span>${t}</span>`).join("")}</div>
     <div class="btns">
-      ${p.live ? `<a class="btn" href="${p.live}" target="_blank" rel="noopener">${T("open")}</a>` : `<span class="note">${T("nolive")}</span>`}
+      ${p.live ? `<a class="btn" href="${p.live}" target="_blank" rel="noopener" data-live="${p.live}" data-t="${p.title}">${T("open")}</a>` : `<span class="note">${T("nolive")}</span>`}
       <a class="btn ghost" href="${p.code}" target="_blank" rel="noopener">${T("code")}</a>
     </div>
   </div>
@@ -51,6 +41,20 @@ const swipe = () => `
 </div>
 <p class="hint">${T("hint")}</p>`;
 
+const suggest = () => `<div class="card sg glass"><b>${T("suggest_t")}</b><small>${T("suggest_s")}</small><a class="btn" href="${SITE.dm}" target="_blank" rel="noopener">${T("suggest_b")}</a></div>`;
+const latest = () => {
+  const t = TUTORIALS[TUTORIALS.length - 1];
+  if (!t) return "";
+  return `<section class="view"><div class="card latest glass"><span class="lbl">${T("latest")}</span><b>${L(t.title)}</b><small>${L(t.desc)}</small>
+<div class="btns"><a class="btn" href="#learn/${t.id}">${T("start")}</a>${t.reel ? `<a class="btn ghost" href="${t.reel}" target="_blank" rel="noopener">${T("reel")}</a>` : ""}</div></div></section>`;
+};
+const channel = () => `<section class="view"><div class="chan"><span class="ico">${IC.tg}</span><div class="tx"><b>${T("chan_t")}</b><small>${T("chan_s")}</small></div><a class="btn" href="${SITE.telegram}" target="_blank" rel="noopener">${T("chan_b")}</a></div></section>`;
+const tnav = t => {
+  const i = TUTORIALS.indexOf(t), p = TUTORIALS[i - 1], n = TUTORIALS[i + 1];
+  if (!p && !n) return "";
+  const a = (x, k) => x ? `<a class="tnav glass ${k}" href="#learn/${x.id}"><small>${T(k)}</small><b>${L(x.title)}</b></a>` : "<span></span>";
+  return `<div class="tnavs">${a(p, "prev")}${a(n, "next")}</div>`;
+};
 const cats = () => [...new Set(TUTORIALS.map(t => t.cat).filter(Boolean))];
 const list = () => {
   const r = TUTORIALS.filter(t => (!cat || t.cat === cat) && JSON.stringify([t.title, t.desc, t.cat]).toLowerCase().includes(q.trim().toLowerCase()));
@@ -69,6 +73,8 @@ const tutorial = t => `
   ${t.img ? `<img class="tut-img" src="${t.img}" alt="${L(t.title)}">` : ""}
   <ol>${L(t.steps).map(s => `<li>${s}</li>`).join("")}</ol>
   <div class="code"><button class="copy glass" id="copy">${T("copy")}</button><pre><code id="code">${esc(t.code)}</code></pre></div>
+  ${tnav(t)}
+  ${suggest()}
 </section>`;
 
 const views = {
@@ -84,14 +90,16 @@ const views = {
   </div>
   <div class="soc"><a class="glass" href="${SITE.instagram}" target="_blank" rel="noopener">${IC.ig}Instagram</a><a class="glass" href="${SITE.github}" target="_blank" rel="noopener">${IC.gh}GitHub</a><a class="glass" href="#contact">${IC.chat}${T("contact_btn")}</a></div>
 </section>
-<section class="view"><h2>${T("projects")}</h2>${swipe()}</section>`,
-  projects: () => `<section class="view"><h2>${T("projects")}</h2>${swipe()}</section>`,
+${latest()}
+<section class="view"><h2>${T("projects")}</h2>${swipe()}</section>
+${channel()}`,
+  projects: () => `<section class="view"><h2>${T("projects")}</h2>${swipe()}</section>${channel()}`,
   contact: () => `<section class="view"><h2>${T("contact")}</h2><p class="mu">${T("contact_sub")}</p>
 <div class="cl-list">${CONTACT.map(c => `<a class="glass cl" href="${c.url}" target="_blank" rel="noopener"><span class="ico glass">${IC[c.icon]}</span><span class="tx"><b>${L(c.title)}</b><small>${c.handle}</small></span><span class="go">↗</span></a>`).join("")}</div></section>`,
   learn: () => `<section class="view"><h2>${T("learn")}</h2>
 <input class="search glass" id="q" type="search" placeholder="${T("search")}" value="${esc(q)}">
 ${cats().length > 1 ? `<div class="chips">${chips()}</div>` : ""}
-<div class="tl">${list()}</div></section>`
+<div class="tl">${list()}</div>${suggest()}</section>`
 };
 
 function setLang(l) {
@@ -100,7 +108,6 @@ function setLang(l) {
   root.dir = l === "ar" ? "rtl" : "ltr";
   $("#lang").textContent = l === "ar" ? "EN" : "ع";
   $("#nav").innerHTML = ["home", "projects", "learn", "contact"].map(k => `<a href="#${k}">${T("nav_" + k)}</a>`).join("");
-  updateThemeButton();
 }
 
 // سلايدرات "جرّب بنفسك" + زر نسخ الكود
@@ -208,11 +215,24 @@ function reveal() {
     }));
 }
 
+// شريط تقدم القراءة بصفحات الشروحات
+const prog = document.createElement("div");
+prog.id = "prog";
+document.body.appendChild(prog);
+const updProg = () => {
+  const m = document.documentElement.scrollHeight - innerHeight;
+  prog.style.width = (m > 0 ? Math.min(100, scrollY / m * 100) : 0) + "%";
+};
+addEventListener("scroll", updProg, { passive: true });
+addEventListener("resize", updProg);
+
 function render() {
   const [p, id] = (location.hash.slice(1) || "home").split("/");
   const t = p === "learn" && TUTORIALS.find(x => x.id === id);
   app.innerHTML = t ? tutorial(t) : (views[p] || views.home)();
   reveal();
+  prog.style.opacity = t ? 1 : 0;
+  updProg();
   if (t) initTutorial(t);
   initLearn();
   initName();
@@ -234,11 +254,10 @@ function route() {
 }
 
 try { root.dataset.theme = localStorage.getItem("theme") || "dark"; } catch (e) { root.dataset.theme = "dark"; }
-updateThemeButton();
+$("#theme").innerHTML = IC.sun + IC.moon;
 $("#theme").onclick = () => {
   const t = root.dataset.theme === "dark" ? "light" : "dark";
   root.dataset.theme = t;
-  updateThemeButton();
   try { localStorage.setItem("theme", t); } catch (e) {}
 };
 $("#lang").onclick = () => {
@@ -288,7 +307,26 @@ app.addEventListener("click", e => {
   document.body.style.overflow = "hidden";
 });
 lb.onclick = closeLb;
-addEventListener("keydown", e => { if (e.key === "Escape") closeLb(); });
+
+// معاينة المشروع جوا الموقع بإطار موبايل زجاجي
+const pv = document.createElement("div");
+pv.className = "pv";
+pv.innerHTML = '<div class="pvf glass"><div class="pvh"><b></b><a target="_blank" rel="noopener"></a><button class="glass" aria-label="close">✕</button></div><iframe title="preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div>';
+document.body.appendChild(pv);
+const closePv = () => { pv.classList.remove("show"); pv.querySelector("iframe").src = "about:blank"; document.body.style.overflow = ""; };
+app.addEventListener("click", e => {
+  const b = e.target.closest("[data-live]");
+  if (!b) return;
+  e.preventDefault();
+  const link = pv.querySelector("a");
+  pv.querySelector("b").textContent = b.dataset.t;
+  link.href = b.dataset.live; link.textContent = T("openTab") + " ↗";
+  pv.querySelector("iframe").src = b.dataset.live;
+  pv.classList.add("show");
+  document.body.style.overflow = "hidden";
+});
+pv.onclick = e => { if (e.target === pv || e.target.closest("button")) closePv(); };
+addEventListener("keydown", e => { if (e.key === "Escape") { closeLb(); closePv(); } });
 
 addEventListener("hashchange", route);
 setLang(lang);

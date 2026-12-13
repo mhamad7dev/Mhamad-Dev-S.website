@@ -7,7 +7,7 @@ const UI = {
     projects: "مشاريعي", see: "شوف مشاريعي", learn: "شروحات برمجية",
     open: "فتح المشروع", code: "الكود على GitHub", nolive: "بدون رابط مباشر",
     hint: "اسحب يمين لعرض باقي المشاريع", back: "العودة إلى الشروحات",
-    try: "جرّب بنفسك", search: "ابحث بالشروحات...", all: "الكل", none: "ما في نتائج", new: "جديد", reel: "شوف الريل", share: "مشاركة", copy: "نسخ", copied: "تم النسخ ✓",
+    try: "جرّب بنفسك", search: "ابحث بالشروحات...", openTab: "فتح بتبويب جديد", latest: "آخر شرح", start: "ابدأ الشرح", suggest_t: "عندك فكرة لشرح؟", suggest_s: "احكيلي شو بدك تتعلم وبنزلو بمنشور جاي", suggest_b: "اقترح شرح", chan_t: "انضم لقناتي على تيليغرام", chan_s: "مشاريع جديدة مع الديمو والكود أول بأول", chan_b: "انضم للقناة", prev: "الشرح السابق", next: "الشرح التالي", all: "الكل", none: "ما في نتائج", new: "جديد", reel: "شوف الريل", share: "مشاركة", copy: "نسخ", copied: "تم النسخ ✓",
     nav_contact: "تواصل معي", contact: "تواصل معي", contact_btn: "تواصل معي",
     contact_sub: "حابب نحكي أو تتابع شغلي؟ هدول روابطي:"
   },
@@ -16,7 +16,7 @@ const UI = {
     projects: "My projects", see: "View my projects", learn: "Coding tutorials",
     open: "Open project", code: "Code on GitHub", nolive: "No live link",
     hint: "Swipe to see more projects", back: "Back to tutorials",
-    try: "Try it yourself", search: "Search tutorials...", all: "All", none: "No results", new: "New", reel: "Watch the reel", share: "Share", copy: "Copy", copied: "Copied ✓",
+    try: "Try it yourself", search: "Search tutorials...", openTab: "Open in new tab", latest: "Latest tutorial", start: "Start tutorial", suggest_t: "Have an idea for a tutorial?", suggest_s: "Tell me what you want to learn and I will cover it in a coming post", suggest_b: "Suggest a tutorial", chan_t: "Join my Telegram channel", chan_s: "New projects with live demo and code, first hand", chan_b: "Join the channel", prev: "Previous tutorial", next: "Next tutorial", all: "All", none: "No results", new: "New", reel: "Watch the reel", share: "Share", copy: "Copy", copied: "Copied ✓",
     nav_contact: "Contact", contact: "Contact me", contact_btn: "Contact me",
     contact_sub: "Want to talk or follow my work? Here are my links:"
   }
@@ -31,7 +31,9 @@ const SITE = {
   },
   photo: "assets/me.webp",
   instagram: "https://www.instagram.com/mhamad.adil.dev",
-  github: "https://github.com/mhamad7dev"
+  github: "https://github.com/mhamad7dev",
+  telegram: "https://t.me/Mhamad7Dev",
+  dm: "https://ig.me/m/mhamad.adil.dev" // زر "اقترح شرح" بيفتح رسائل الإنستا
 };
 
 /* صفحة التواصل: icon = tg أو gh أو ig. لإضافة رابط انسخ كتلة { ... } */
@@ -73,6 +75,7 @@ const PROJECTS = [
       en: "An interactive portfolio with a 3D keyboard, built with TypeScript and supporting Arabic and English."
     },
     img: "assets/3d-portfolio.webp",
+    fit: "contain", // بيعرض الصورة كاملة بدون قص
     tags: ["TypeScript", "3D"],
     live: "",
     code: "https://github.com/mhamad7dev/3D-PORTFOLIO"
