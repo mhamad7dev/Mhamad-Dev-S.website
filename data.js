@@ -83,8 +83,8 @@ const PROJECTS = [
   {
     title: "Front-end Portfolio",
     desc: {
-      ar: "موقع بورتفوليو بسيط وجميل، مبني بـ HTML و CSS و JavaScript.",
-      en: "A simple and beautiful portfolio website, built with HTML, CSS, and JavaScript."
+      ar: "موقع بورتفوليو بسيط وجميل، مبني بـ HTML و CSS و JavaScript.  يعرض المشاريع بشكل جذاب وبتجاوب مع جميع احجام الشاشات. يمكنك اخذه والتدرب عليه او تطوره او بأن تضيف لمساتك الخاصة عليه",
+      en: "A simple and beautiful portfolio website, built with HTML, CSS, and JavaScript. It showcases projects in an attractive way and adapts to all screen sizes. You can take it and practice on it, develop it, or add your own touches to it."
     },
     img: "assets/Simple portfolio.webp",
     fit: "contain",
@@ -95,7 +95,7 @@ const PROJECTS = [
   {
   title: "Clock Project",
     desc: {
-      ar: "مشروع ساعة رقمية بتصميم جذاب، مبني بـ HTML و CSS و JavaScript, يعرض الوقت الحالي بشكل دقيق وجميل تجاوب مع كل الشاشات. يمكنك اخذه وتطويره او اضافة لمساتك الخاصة عليه",
+      ar: "مشروع ساعة رقمية بتصميم جذاب، مبني بـ HTML و CSS و JavaScript, يعرض الوقت الحالي بشكل دقيق وجميل ويتجاوب مع كل الشاشات. يمكنك اخذه وتطويره او اضافة لمساتك الخاصة عليه",
       en: "A digital clock project with an attractive design, built with HTML, CSS, and JavaScript. It displays the current time accurately and beautifully, adapting to all screen sizes. You can take it and develop it or add your own touches to it."
     },
     img: "assets/Simple Clock Project.webp",
