@@ -95,7 +95,7 @@ const PROJECTS = [
   {
   title: "Clock Project",
     desc: {
-      ar: "مشروع ساعة رقمية بتصميم جذاب، مبني بـ HTML و CSS و JavaScript, يعرض الوقت الحالي بشكل دقيق وجميل ي تجاوب مع كل الشاشات. يمكنك اخذه وتطويره او اضافة لمساتك الخاصة عليه",
+      ar: "مشروع ساعة رقمية بتصميم جذاب، مبني بـ HTML و CSS و JavaScript, يعرض الوقت الحالي بشكل دقيق وجميل تجاوب مع كل الشاشات. يمكنك اخذه وتطويره او اضافة لمساتك الخاصة عليه",
       en: "A digital clock project with an attractive design, built with HTML, CSS, and JavaScript. It displays the current time accurately and beautifully, adapting to all screen sizes. You can take it and develop it or add your own touches to it."
     },
     img: "assets/Simple Clock Project.webp",
