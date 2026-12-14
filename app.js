@@ -42,11 +42,13 @@ const swipe = () => `
 <p class="hint">${T("hint")}</p>`;
 
 const suggest = () => `<div class="card sg glass"><b>${T("suggest_t")}</b><small>${T("suggest_s")}</small><a class="btn" href="${SITE.dm}" target="_blank" rel="noopener">${T("suggest_b")}</a></div>`;
+const mediaLinks = (t, className = "btn") =>
+  `${t.reel ? `<a class="${className}" href="${t.reel}" target="_blank" rel="noopener">${T("reel")}</a>` : ""}${t.post ? `<a class="${className}" href="${t.post}" target="_blank" rel="noopener">${T("post")}</a>` : ""}`;
 const latest = () => {
   const t = TUTORIALS[TUTORIALS.length - 1];
   if (!t) return "";
   return `<section class="view"><div class="card latest glass"><span class="lbl">${T("latest")}</span><b>${L(t.title)}</b><small>${L(t.desc)}</small>
-<div class="btns"><a class="btn" href="#learn/${t.id}">${T("start")}</a>${t.reel ? `<a class="btn ghost" href="${t.reel}" target="_blank" rel="noopener">${T("reel")}</a>` : ""}</div></div></section>`;
+<div class="btns"><a class="btn" href="#learn/${t.id}">${T("start")}</a>${mediaLinks(t, "btn ghost")}</div></div></section>`;
 };
 const channel = () => `<section class="view"><div class="chan"><span class="ico">${IC.tg}</span><div class="tx"><b>${T("chan_t")}</b><small>${T("chan_s")}</small></div><a class="btn" href="${SITE.telegram}" target="_blank" rel="noopener">${T("chan_b")}</a></div></section>`;
 const tnav = t => {
@@ -67,7 +69,7 @@ const tutorial = t => `
   <a class="back" href="#learn">${T("back")}</a>
   <h2>${L(t.title)}</h2>
   <p class="mu">${L(t.desc)}</p>
-  <div class="acts">${t.reel ? `<a class="btn" href="${t.reel}" target="_blank" rel="noopener">${T("reel")}</a>` : ""}<button class="btn ghost" id="share">${T("share")}</button></div>
+  <div class="acts">${mediaLinks(t)}<button class="btn ghost" id="share">${T("share")}</button></div>
   ${t.demo || ""}
   ${t.controls ? `<div class="play glass"><b>${T("try")}</b>${t.controls.map(c => `<label><span>${L(c.label)}</span><input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" value="${c.value}"><output id="v-${c.id}"></output></label>`).join("")}</div>` : ""}
   ${t.img ? `<img class="tut-img" src="${t.img}" alt="${L(t.title)}">` : ""}
@@ -126,6 +128,20 @@ function copyText(txt, btn, back = T("copy")) {
 
 function initTutorial(t) {
   const demo = $(".demo"), code = $("#code");
+  if (t.rating) {
+    const card = demo.querySelector("[data-emoji-rating]");
+    const emoji = card.querySelector(".emoji-rating-emoji");
+    const comment = card.querySelector(".emoji-rating-comment");
+    const rating = card.querySelector(".emoji-rating-input");
+    const update = () => {
+      const index = Number(rating.value) - 1;
+      emoji.textContent = t.rating.emojis[index];
+      comment.textContent = L(t.rating.comments)[index];
+      rating.setAttribute("aria-label", lang === "ar" ? "قيّم تجربتك" : "Rate your experience");
+    };
+    rating.addEventListener("input", update);
+    update();
+  }
   if (t.controls) {
     const upd = () => {
       let out = t.code;

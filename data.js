@@ -9,6 +9,7 @@ const UI = {
     hint: "اسحب يمين لعرض باقي المشاريع", back: "العودة إلى الشروحات",
     try: "جرّب بنفسك", search: "ابحث بالشروحات...", openTab: "فتح بتبويب جديد", latest: "آخر شرح", start: "ابدأ الشرح", suggest_t: "عندك فكرة لشرح؟", suggest_s: "احكيلي شو بدك تتعلم وبنزلو بمنشور جاي", suggest_b: "اقترح شرح", chan_t: "انضم لقناتي على تيليغرام", chan_s: "مشاريع جديدة مع الديمو والكود أول بأول", chan_b: "انضم للقناة", prev: "الشرح السابق", next: "الشرح التالي", all: "الكل", none: "ما في نتائج", new: "جديد", reel: "شوف الريل", share: "مشاركة", copy: "نسخ", copied: "تم النسخ ✓",
     nav_contact: "تواصل معي", contact: "تواصل معي", contact_btn: "تواصل معي",
+    post: "شوف البوست",
     contact_sub: "حابب نحكي أو تتابع شغلي؟ هدول روابطي:"
   },
   en: {
@@ -18,6 +19,7 @@ const UI = {
     hint: "Swipe to see more projects", back: "Back to tutorials",
     try: "Try it yourself", search: "Search tutorials...", openTab: "Open in new tab", latest: "Latest tutorial", start: "Start tutorial", suggest_t: "Have an idea for a tutorial?", suggest_s: "Tell me what you want to learn and I will cover it in a coming post", suggest_b: "Suggest a tutorial", chan_t: "Join my Telegram channel", chan_s: "New projects with live demo and code, first hand", chan_b: "Join the channel", prev: "Previous tutorial", next: "Next tutorial", all: "All", none: "No results", new: "New", reel: "Watch the reel", share: "Share", copy: "Copy", copied: "Copied ✓",
     nav_contact: "Contact", contact: "Contact me", contact_btn: "Contact me",
+    post: "View post",
     contact_sub: "Want to talk or follow my work? Here are my links:"
   }
 };
@@ -43,8 +45,6 @@ const CONTACT = [
   { icon: "ig", title: { ar: "حسابي على إنستغرام", en: "My Instagram" }, handle: "@mhamad.adil.dev", url: SITE.instagram }
 ];
 
-/* لإضافة مشروع: انسخ كتلة { ... } وحطها بآخر القائمة (لا تنسى الفاصلة).
-   إذا ما في رابط مباشر خلّي live: "" */
 const PROJECTS = [
   {
     title: "Advanced Weather Dashboard",
@@ -75,25 +75,43 @@ const PROJECTS = [
       en: "An interactive portfolio with a 3D keyboard, built with TypeScript and supporting Arabic and English."
     },
     img: "assets/3d-portfolio.webp",
-    fit: "contain", // بيعرض الصورة كاملة بدون قص
+    fit: "contain",
     tags: ["TypeScript", "3D"],
     live: "",
     code: "https://github.com/mhamad7dev/3D-PORTFOLIO"
-  }
+  },
+  {
+    title: "Front-end Portfolio",
+    desc: {
+      ar: "موقع بورتفوليو بسيط وجميل، مبني بـ HTML و CSS و JavaScript.",
+      en: "A simple and beautiful portfolio website, built with HTML, CSS, and JavaScript."
+    },
+    img: "assets/Simple portfolio.webp",
+    fit: "contain",
+    tags: ["HTML", "CSS", "JavaScript", "Responsive"],
+    live: "https://mhamad7dev.github.io/Simple-Front-End-Portfolio/",
+    code: "https://github.com/mhamad7dev/Simple-Front-End-Portfolio"
+  },
+  {
+  title: "Clock Project",
+    desc: {
+      ar: "مشروع ساعة رقمية بتصميم جذاب، مبني بـ HTML و CSS و JavaScript, يعرض الوقت الحالي بشكل دقيق وجميل ي تجاوب مع كل الشاشات. يمكنك اخذه وتطويره او اضافة لمساتك الخاصة عليه",
+      en: "A digital clock project with an attractive design, built with HTML, CSS, and JavaScript. It displays the current time accurately and beautifully, adapting to all screen sizes. You can take it and develop it or add your own touches to it."
+    },
+    img: "assets/Simple Clock Project.webp",
+    fit: "contain",
+    tags: ["HTML", "CSS", "JavaScript", "Responsive"],
+    live: "https://mhamad7dev.github.io/Digital-Clock/",
+    code: "https://github.com/mhamad7dev/Digital-Clock"
+  },
 ];
 
-/* لإضافة شرح: انسخ كتلة { ... } وغيّر المحتوى.
-   id: اسم قصير بالإنجليزي بدون مسافات (بيظهر برابط الصفحة)
-   demo: مثال حي بـ HTML (اختياري)   |   img: صورة توضيحية من مجلد assets (اختياري)
-   steps: الخطوات   |   code: الكود (بدون ترجمة)
-   cat: التصنيف (CSS / JavaScript / ...) بيطلع تلقائياً كأزرار فلترة
-   isNew: true بتطلع شارة "جديد"   |   reel: رابط الريل على إنستغرام (بيظهر زر "شوف الريل")
-   controls: (اختياري) سلايدرات "جرّب بنفسك". id بيتحوّل لمتغير CSS (--id) على الـ demo،
-             وبتكتب {id} جوا الكود وبيتبدّل بالقيمة الحالية. div: لتقسيم القيمة (15 ← 0.15) */
 const TUTORIALS = [
   {
     id: "glass-border",
-    cat: "CSS", reel: "",
+    cat: "CSS",
+    post: "", // حط رابط البوست هون، أو اتركه فاضي
+    reel: "", // حط رابط الريل هون، أو اتركه فاضي
     title: { ar: "كيف تعمل بوردر من زجاج", en: "How to make a glass border" },
     desc: { ar: "تأثير Glassmorphism بـ CSS فقط", en: "A Glassmorphism effect with CSS only" },
     demo: '<div class="demo blobs"><div class="glass-demo">Glass</div></div>',
@@ -121,7 +139,9 @@ const TUTORIALS = [
   },
   {
     id: "gradient-text",
-    cat: "CSS", reel: "",
+    cat: "CSS",
+    post: "", // حط رابط البوست هون، أو اتركه فاضي
+    reel: "", // حط رابط الريل هون، أو اتركه فاضي
     title: { ar: "كيف تعمل نص بألوان متدرجة", en: "How to make gradient text" },
     desc: { ar: "تلوين الخط بتدرج بدل لون واحد", en: "Color your text with a gradient instead of one color" },
     demo: '<div class="demo" style="background:#101a17"><div class="grad-demo">Gradient</div></div>',
@@ -145,7 +165,9 @@ const TUTORIALS = [
   },
   {
     id: "copy-button",
-    cat: "JavaScript", isNew: true, reel: "",
+    cat: "JavaScript", isNew: true,
+    post: "", // حط رابط البوست هون، أو اتركه فاضي
+    reel: "", // حط رابط الريل هون، أو اتركه فاضي
     title: { ar: "كيف تعمل زر نسخ بـ JavaScript", en: "How to make a copy button with JavaScript" },
     desc: { ar: "نسخ نص للحافظة بضغطة زر", en: "Copy text to the clipboard with one click" },
     demo: '<div class="demo" style="background:#101a17"><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'Hello!\');this.textContent=\'Copied ✓\'">Copy</button></div>',
@@ -165,5 +187,161 @@ const TUTORIALS = [
       ]
     },
     code: "const btn = document.querySelector('#copy');\n\nbtn.addEventListener('click', async () => {\n  await navigator.clipboard.writeText('Hello!');\n  btn.textContent = 'Copied ✓';\n});"
+  },
+  {
+    id: "emoji-rating",
+    isNew: true,
+    post: "https://www.instagram.com/p/DgiVS_BmpKV/?gwpx=MXF1N3JvNzRiNmoxYw==",
+    reel: "",
+    title: { ar: "كيف تعمل تقييم بالإيموجي", en: "How to make an emoji rating slider" },
+    desc: {
+      ar: "سلايدر تفاعلي يغيّر الإيموجي والتعليق حسب التقييم.",
+      en: "An interactive slider that changes the emoji and comment based on the rating."
+    },
+    demo: '<div class="demo emoji-rating-demo"><div class="emoji-rating-card" data-emoji-rating><div class="emoji-rating-emoji" aria-hidden="true">😍</div><p class="emoji-rating-comment" aria-live="polite">ممتاز</p><input class="emoji-rating-input" type="range" min="1" max="5" step="1" value="5" aria-label="قيّم تجربتك"></div></div>',
+    rating: {
+      emojis: ["😠", "😞", "😳", "😊", "😍"],
+      comments: {
+        ar: ["سيئ جدًا", "سيئ", "مقبول", "جيد", "ممتاز"],
+        en: ["Very Bad", "Bad", "Okay", "Good", "Super"]
+      }
+    },
+    steps: {
+      ar: [
+        "أنشئ بطاقة للتقييم، وضع بداخلها مكانًا للإيموجي والتعليق.",
+        "أضف input من النوع range بقيم من 1 إلى 5.",
+        "نسّق المعاينة ببطاقة وخلفية متدرجة، وخلي السلايدر واضحًا للزائر.",
+        "في JavaScript، اختر عناصر البطاقة ومصفوفتي الإيموجي والتعليقات.",
+        "عند تحريك السلايدر، استخدم قيمته لاختيار الإيموجي والتعليق المناسبين."
+      ],
+      en: [
+        "Create a rating card with an emoji and a comment inside it.",
+        "Add a range input with values from 1 to 5.",
+        "Style the preview with a card and gradient background, and make the slider easy to use.",
+        "In JavaScript, select the card elements and define the emoji and comment arrays.",
+        "When the slider moves, use its value to choose the matching emoji and comment."
+      ]
+    },
+    code: `<div class="emoji-rating-demo">
+  <div class="emoji-rating-card" data-emoji-rating>
+    <div class="emoji-rating-emoji" aria-hidden="true">😍</div>
+    <p class="emoji-rating-comment" aria-live="polite">Super</p>
+    <input class="emoji-rating-input" type="range"
+      min="1" max="5" step="1" value="5"
+      aria-label="Rate your experience">
+  </div>
+</div>
+
+<style>
+.emoji-rating-demo {
+  display: grid;
+  place-items: center;
+  min-height: 330px;
+  padding: 24px;
+  background: linear-gradient(95deg, #1e7ea0, #4d96c7);
+}
+.emoji-rating-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(100%, 570px);
+  min-height: 230px;
+  padding: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+}
+.emoji-rating-emoji { font-size: 5rem; }
+.emoji-rating-comment { font-size: 1.5rem; font-weight: 700; }
+.emoji-rating-input { width: 85%; accent-color: white; }
+</style>
+
+<script>
+const card = document.querySelector("[data-emoji-rating]");
+const emoji = card.querySelector(".emoji-rating-emoji");
+const comment = card.querySelector(".emoji-rating-comment");
+const rating = card.querySelector(".emoji-rating-input");
+
+const emojis = ["😠", "😞", "😳", "😊", "😍"];
+const comments = ["Very Bad", "Bad", "Okay", "Good", "Super"];
+
+function update() {
+  const index = Number(rating.value) - 1;
+  emoji.textContent = emojis[index];
+  comment.textContent = comments[index];
+}
+
+rating.addEventListener("input", update);
+update();
+</script>`
+  },
+  {
+    id: "grayscale-hover-gallery",
+    cat: "CSS", isNew: true,
+    post: "https://www.instagram.com/p/DgaIvDbEYBp/?fqnt=ZmVhMWE0bTNiNXVj",
+    reel: "", 
+    title: { ar: "كيف تعمل معرض صور يتلوّن عند المرور", en: "How to make a grayscale hover gallery" },
+    desc: {
+      ar: "حوّل الصور من أبيض وأسود إلى ألوان وكبّرها عند تمرير المؤشر.",
+      en: "Turn grayscale images into color and enlarge them on hover."
+    },
+    demo: '<div class="demo hover-gallery-demo"><div class="hover-gallery"><img src="assets/flower 1.webp" alt="Flower 1" tabindex="0"><img src="assets/flower 2.webp" alt="Flower 2" tabindex="0"><img src="assets/flower 3.webp" alt="Flower 3" tabindex="0"><img src="assets/flower 4.webp" alt="Flower 4" tabindex="0"></div></div>',
+    steps: {
+      ar: [
+        "المعاينة فيها أربع صور جاهزة لتجربة التأثير.",
+        "استخدم CSS Grid بأربعة أعمدة متساوية حتى تبقى كل صورة داخل الحاوية.",
+        "ابدأ بتطبيق filter: grayscale(100%) لتحويل الصور إلى أبيض وأسود.",
+        "أضف transition حتى يصير التغيير ناعمًا.",
+        "عند hover أو focus، أزل التدرّج الرمادي وكبّر الصورة بـ transform: scale(1.2).",
+        "استخدم position و z-index حتى تظهر الصورة المكبّرة فوق الصور المجاورة.",
+        "على الشاشات الصغيرة، غيّر الشبكة إلى عمودين."
+      ],
+      en: [
+        "The preview has four images ready for trying the effect.",
+        "Use CSS Grid with four equal columns to keep every image inside the container.",
+        "Start with filter: grayscale(100%) to turn the images black and white.",
+        "Add transition to make the change smooth.",
+        "On hover or focus, remove the grayscale filter and enlarge the image with transform: scale(1.2).",
+        "Use position and z-index to bring the enlarged image above its neighbors.",
+        "On small screens, change the grid to two columns."
+      ]
+    },
+    code: `.hover-gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 14px;
+}
+
+.hover-gallery img {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: clamp(110px, 22vw, 190px);
+  object-fit: cover;
+  border: 2px solid whitesmoke;
+  border-radius: 12px;
+  filter: grayscale(100%);
+  transition: filter 0.4s ease, transform 0.4s ease;
+  cursor: pointer;
+}
+
+.hover-gallery img:hover,
+.hover-gallery img:focus {
+  filter: grayscale(0%);
+  transform: scale(1.2);
+  z-index: 1;
+}
+
+@media (max-width: 560px) {
+  .hover-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .hover-gallery img {
+    height: clamp(110px, 35vw, 145px);
+  }
+}`
   }
 ];
