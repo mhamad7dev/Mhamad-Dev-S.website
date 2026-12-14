@@ -1,26 +1,23 @@
-/* ============ كل محتوى الموقع هون - عدّل هون بس ============ */
-/* كل نص مكتوب بلغتين: { ar: "...", en: "..." } */
-
 const UI = {
   ar: {
     nav_home: "الرئيسية", nav_projects: "مشاريعي", nav_learn: "شروحات برمجية",
     projects: "مشاريعي", see: "شوف مشاريعي", learn: "شروحات برمجية",
     open: "فتح المشروع", code: "الكود على GitHub", nolive: "بدون رابط مباشر",
     hint: "اسحب يمين لعرض باقي المشاريع", back: "العودة إلى الشروحات",
-    try: "جرّب بنفسك", search: "ابحث بالشروحات...", openTab: "فتح بتبويب جديد", latest: "آخر شرح", start: "ابدأ الشرح", suggest_t: "عندك فكرة لشرح؟", suggest_s: "احكيلي شو بدك تتعلم وبنزلو بمنشور جاي", suggest_b: "اقترح شرح", chan_t: "انضم لقناتي على تيليغرام", chan_s: "مشاريع جديدة مع الديمو والكود أول بأول", chan_b: "انضم للقناة", prev: "الشرح السابق", next: "الشرح التالي", all: "الكل", none: "ما في نتائج", new: "جديد", reel: "شوف الريل", share: "مشاركة", copy: "نسخ", copied: "تم النسخ ✓",
+    try: "جرّب بنفسك", search: "ابحث بالشروحات...", openTab: "فتح بتبويب جديد", latest: "آخر شرح", start: "شوف الشرح", suggest_t: "عندك فكرة لشرح؟", suggest_s: "احكيلي شو بدك تتعلم وبنزلو بمنشور جاي", suggest_b: "اقترح شرح", chan_t: "انضم لقناتي على تيليغرام", chan_s: "مشاريع جديدة مع الديمو والكود أول بأول", chan_b: "انضم للقناة", prev: "الشرح السابق", next: "الشرح التالي", all: "الكل", none: "ما في نتائج", new: "جديد", reel: "شوف الريل", share: "مشاركة", copy: "نسخ", copied: "تم النسخ ✓",
     nav_contact: "تواصل معي", contact: "تواصل معي", contact_btn: "تواصل معي",
     post: "شوف البوست",
-    contact_sub: "حابب نحكي أو تتابع شغلي؟ هدول روابطي:"
+    contact_sub: "عندك فكرة مشروع أو عم تواجه مشكلة بمشروعك ؟ تواصل معي لنشتغل على مشروعك سوا ونحول فكرتك لموقع جذاب للأنظار. هدول روابطي:"
   },
   en: {
     nav_home: "Home", nav_projects: "Projects", nav_learn: "Coding tutorials",
     projects: "My projects", see: "View my projects", learn: "Coding tutorials",
     open: "Open project", code: "Code on GitHub", nolive: "No live link",
     hint: "Swipe to see more projects", back: "Back to tutorials",
-    try: "Try it yourself", search: "Search tutorials...", openTab: "Open in new tab", latest: "Latest tutorial", start: "Start tutorial", suggest_t: "Have an idea for a tutorial?", suggest_s: "Tell me what you want to learn and I will cover it in a coming post", suggest_b: "Suggest a tutorial", chan_t: "Join my Telegram channel", chan_s: "New projects with live demo and code, first hand", chan_b: "Join the channel", prev: "Previous tutorial", next: "Next tutorial", all: "All", none: "No results", new: "New", reel: "Watch the reel", share: "Share", copy: "Copy", copied: "Copied ✓",
+    try: "Try it yourself", search: "Search tutorials...", openTab: "Open in new tab", latest: "Latest tutorial", start: "View tutorial", suggest_t: "Have an idea for a tutorial?", suggest_s: "Tell me what you want to learn and I will cover it in a coming post", suggest_b: "Suggest a tutorial", chan_t: "Join my Telegram channel", chan_s: "New projects with live demo and code, first hand", chan_b: "Join the channel", prev: "Previous tutorial", next: "Next tutorial", all: "All", none: "No results", new: "New", reel: "Watch the reel", share: "Share", copy: "Copy", copied: "Copied ✓",
     nav_contact: "Contact", contact: "Contact me", contact_btn: "Contact me",
     post: "View post",
-    contact_sub: "Want to talk or follow my work? Here are my links:"
+    contact_sub: "Do you have a project idea, or are you facing a problem in your project? Get in touch with me so we can work on it together and transform your idea into an eye-catching website. Here are my links:"
   }
 };
 
@@ -35,7 +32,7 @@ const SITE = {
   instagram: "https://www.instagram.com/mhamad.adil.dev",
   github: "https://github.com/mhamad7dev",
   telegram: "https://t.me/Mhamad7Dev",
-  dm: "https://ig.me/m/mhamad.adil.dev" // زر "اقترح شرح" بيفتح رسائل الإنستا
+  dm: "https://ig.me/m/mhamad.adil.dev"
 };
 
 /* صفحة التواصل: icon = tg أو gh أو ig. لإضافة رابط انسخ كتلة { ... } */
