@@ -2,6 +2,7 @@ const $ = s => document.querySelector(s);
 const app = $("#app"), root = document.documentElement;
 let lang = "ar";
 let q = "", cat = "";
+let deferredInstallPrompt = null, visitCount = null, visitsMessage = "";
 try { lang = localStorage.getItem("lang") || "ar"; } catch (e) {}
 
 const L = x => (x && !Array.isArray(x) && typeof x === "object") ? x[lang] : x;
@@ -44,11 +45,34 @@ const swipe = () => `
 const suggest = () => `<div class="card sg glass"><b>${T("suggest_t")}</b><small>${T("suggest_s")}</small><a class="btn" href="${SITE.dm}" target="_blank" rel="noopener">${T("suggest_b")}</a></div>`;
 const mediaLinks = (t, className = "btn") =>
   `${t.reel ? `<a class="${className}" href="${t.reel}" target="_blank" rel="noopener">${T("reel")}</a>` : ""}${t.post ? `<a class="${className}" href="${t.post}" target="_blank" rel="noopener">${T("post")}</a>` : ""}`;
+const ACC = [["sage", "#9bbfa9"], ["gold", "#d8c39a"], ["blue", "#8fb4de"], ["orange", "#f0a35e"]];
+const accRow = () => `<div class="acc"><span>${T("color")}</span>${ACC.map(([name, color]) => `<button type="button" data-accent="${name}" style="--c:${color}" class="${root.dataset.accent === name ? "on" : ""}" aria-label="${name}"></button>`).join("")}</div>`;
+const installRow = () => `<button type="button" class="inst" id="inst">${T("install")}</button>`;
 const latest = () => {
   const t = TUTORIALS[TUTORIALS.length - 1];
   if (!t) return "";
   return `<section class="view"><div class="card latest glass"><span class="lbl">${T("latest")}</span><b>${L(t.title)}</b><small>${L(t.desc)}</small>
 <div class="btns"><a class="btn" href="#learn/${t.id}">${T("start")}</a>${mediaLinks(t, "btn ghost")}</div></div></section>`;
+};
+const quiz = t => t.quiz ? `<div class="quiz glass"><b>${T("quiz")}</b>${t.quiz.map((item, i) => `<div class="qz" data-a="${item.a}"><p>${i + 1}. ${L(item.q)}</p><div class="qo">${L(item.o).map((option, j) => `<button type="button" class="qb" data-j="${j}">${esc(option)}</button>`).join("")}</div></div>`).join("")}<p class="qs" aria-live="polite"></p></div>` : "";
+const rmState = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem("roadmap-progress") || "[]");
+    return Array.isArray(saved) ? saved.filter(cat => ROADMAP.some(step => step.cat === cat)) : [];
+  } catch (e) {
+    return [];
+  }
+};
+const rmCta = () => `<section class="view"><a class="rmcta glass" href="#roadmap"><b>${T("rm_t")}</b><small>${T("rm_cta")}</small></a></section>`;
+const roadmapStep = (step, index, done) => {
+  const tutorials = TUTORIALS.filter(t => t.cat === step.cat);
+  return `<div class="rs glass${done ? " done" : ""}" data-k="${step.cat}"><span class="rn">${index + 1}</span><div class="rb"><b>${L(step.title)}</b><small>${L(step.desc)}</small><span class="rt">${L(step.time)}</span><div class="rl">${tutorials.length ? tutorials.map(t => `<a href="#learn/${t.id}">${L(t.title)}</a>`).join("") : `<em>${T("rm_soon")}</em>`}</div><button type="button" class="rd">${done ? T("rm_undo") : T("rm_done")}</button></div></div>`;
+};
+const roadmap = () => {
+  const done = rmState();
+  return `<section class="view"><h2>${T("rm_t")}</h2><p class="mu">${T("rm_sub")}</p>
+<div class="rmbar glass"><span>${T("rm_prog")}</span><div class="rmtrack"><i style="width:${done.length / ROADMAP.length * 100}%"></i></div><b>${done.length}/${ROADMAP.length}</b></div>
+<div class="rm">${ROADMAP.map((step, i) => roadmapStep(step, i, done.includes(step.cat))).join("")}</div></section>`;
 };
 const channel = () => `<section class="view"><div class="chan"><span class="ico">${IC.tg}</span><div class="tx"><b>${T("chan_t")}</b><small>${T("chan_s")}</small></div><a class="btn" href="${SITE.telegram}" target="_blank" rel="noopener">${T("chan_b")}</a></div></section>`;
 const tnav = t => {
@@ -75,6 +99,7 @@ const tutorial = t => `
   ${t.img ? `<img class="tut-img" src="${t.img}" alt="${L(t.title)}">` : ""}
   <ol>${L(t.steps).map(s => `<li>${s}</li>`).join("")}</ol>
   <div class="code"><button class="copy glass" id="copy">${T("copy")}</button><pre><code id="code">${esc(t.code)}</code></pre></div>
+  ${quiz(t)}
   ${tnav(t)}
   ${suggest()}
 </section>`;
@@ -93,6 +118,7 @@ const views = {
   <div class="soc"><a class="glass" href="${SITE.instagram}" target="_blank" rel="noopener">${IC.ig}Instagram</a><a class="glass" href="${SITE.github}" target="_blank" rel="noopener">${IC.gh}GitHub</a><a class="glass" href="#contact">${IC.chat}${T("contact_btn")}</a></div>
 </section>
 ${latest()}
+${rmCta()}
 <section class="view"><h2>${T("projects")}</h2>${swipe()}</section>
 ${channel()}`,
   projects: () => `<section class="view"><h2>${T("projects")}</h2>${swipe()}</section>${channel()}`,
@@ -101,7 +127,8 @@ ${channel()}`,
   learn: () => `<section class="view"><h2>${T("learn")}</h2>
 <input class="search glass" id="q" type="search" placeholder="${T("search")}" value="${esc(q)}">
 ${cats().length > 1 ? `<div class="chips">${chips()}</div>` : ""}
-<div class="tl">${list()}</div>${suggest()}</section>`
+<div class="tl">${list()}</div>${suggest()}</section>`,
+  roadmap
 };
 
 function setLang(l) {
@@ -109,7 +136,8 @@ function setLang(l) {
   root.lang = l;
   root.dir = l === "ar" ? "rtl" : "ltr";
   $("#lang").textContent = l === "ar" ? "EN" : "ع";
-  $("#nav").innerHTML = ["home", "projects", "learn", "contact"].map(k => `<a href="#${k}">${T("nav_" + k)}</a>`).join("");
+  $("#nav").innerHTML = ["home", "projects", "learn", "roadmap", "contact"].map(k => `<a href="#${k}">${T("nav_" + k)}</a>`).join("") + accRow() + installRow();
+  paintVisits();
 }
 
 function copyText(txt, btn, back = T("copy")) {
@@ -128,18 +156,20 @@ function copyText(txt, btn, back = T("copy")) {
 function initTutorial(t) {
   const demo = $(".demo"), code = $("#code");
   if (t.rating) {
-    const card = demo.querySelector("[data-emoji-rating]");
-    const emoji = card.querySelector(".emoji-rating-emoji");
-    const comment = card.querySelector(".emoji-rating-comment");
-    const rating = card.querySelector(".emoji-rating-input");
-    const update = () => {
-      const index = Number(rating.value) - 1;
-      emoji.textContent = t.rating.emojis[index];
-      comment.textContent = L(t.rating.comments)[index];
-      rating.setAttribute("aria-label", lang === "ar" ? "قيّم تجربتك" : "Rate your experience");
-    };
-    rating.addEventListener("input", update);
-    update();
+    const card = demo && demo.querySelector("[data-emoji-rating]");
+    if (card) {
+      const emoji = card.querySelector(".emoji-rating-emoji");
+      const comment = card.querySelector(".emoji-rating-comment");
+      const rating = card.querySelector(".emoji-rating-input");
+      const update = () => {
+        const index = Number(rating.value) - 1;
+        emoji.textContent = t.rating.emojis[index];
+        comment.textContent = L(t.rating.comments)[index];
+        rating.setAttribute("aria-label", lang === "ar" ? "قيّم تجربتك" : "Rate your experience");
+      };
+      rating.addEventListener("input", update);
+      update();
+    }
   }
   if (t.controls) {
     const upd = () => {
@@ -155,6 +185,20 @@ function initTutorial(t) {
     t.controls.forEach(c => { $("#c-" + c.id).oninput = upd; });
     upd();
   }
+  document.querySelectorAll(".qz").forEach(question => question.querySelectorAll(".qb").forEach(button => {
+    button.onclick = () => {
+      if (question.classList.contains("done")) return;
+      question.classList.add("done");
+      const correct = Number(button.dataset.j) === Number(question.dataset.a);
+      button.classList.add(correct ? "ok" : "bad");
+      if (correct) question.dataset.score = "1";
+      else question.querySelector(`.qb[data-j="${question.dataset.a}"]`).classList.add("ok");
+      const questions = [...document.querySelectorAll(".qz")];
+      if (questions.every(item => item.classList.contains("done"))) {
+        $(".qs").textContent = `${T("score")} ${questions.filter(item => item.dataset.score).length}/${questions.length}`;
+      }
+    };
+  }));
   $("#copy").onclick = () => copyText(code.textContent, $("#copy"));
   $("#share").onclick = () => {
     if (navigator.share) navigator.share({ title: L(t.title), url: location.href }).catch(() => {});
@@ -240,6 +284,18 @@ const updProg = () => {
 addEventListener("scroll", updProg, { passive: true });
 addEventListener("resize", updProg);
 
+app.addEventListener("click", e => {
+  const button = e.target.closest(".rd");
+  if (!button) return;
+  const step = button.closest(".rs");
+  step.classList.toggle("done");
+  button.textContent = step.classList.contains("done") ? T("rm_undo") : T("rm_done");
+  const completed = [...document.querySelectorAll(".rs.done")].map(item => item.dataset.k);
+  $(".rmtrack i").style.width = completed.length / ROADMAP.length * 100 + "%";
+  $(".rmbar b").textContent = `${completed.length}/${ROADMAP.length}`;
+  try { localStorage.setItem("roadmap-progress", JSON.stringify(completed)); } catch (error) {}
+});
+
 function render() {
   const [p, id] = (location.hash.slice(1) || "home").split("/");
   const t = p === "learn" && TUTORIALS.find(x => x.id === id);
@@ -264,15 +320,75 @@ let vt;
 function route() {
   veil.classList.add("on");
   clearTimeout(vt);
-  vt = setTimeout(() => { render(); veil.classList.remove("on"); }, 280);
+  vt = setTimeout(() => { render(); track(); veil.classList.remove("on"); }, 280);
+}
+
+function paintVisits() {
+  let counter = $("#vc");
+  if (!counter) {
+    counter = document.createElement("span");
+    counter.id = "vc";
+    $("footer").appendChild(counter);
+  }
+  counter.textContent = ` · ${visitCount !== null ? `${visitCount} ${T("visitors")}` : T(visitsMessage || (SITE.stats ? "visits_enable" : "visits_disabled"))}`;
+}
+
+function track() {
+  if (window.goatcounter && window.goatcounter.count) {
+    window.goatcounter.count({ path: "/" + (location.hash.slice(1) || "home") });
+  }
+}
+
+function initStats() {
+  paintVisits();
+  if (!SITE.stats) return;
+  if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
+    visitsMessage = "visits_publish";
+    paintVisits();
+    return;
+  }
+  if (!document.querySelector("script[data-goatcounter]")) {
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = "https://gc.zgo.at/count.js";
+    script.dataset.goatcounter = `https://${SITE.stats}.goatcounter.com/count`;
+    script.dataset.goatcounterSettings = '{"no_onload":true}';
+    script.onload = track;
+    document.head.appendChild(script);
+  }
+  fetch(`https://${SITE.stats}.goatcounter.com/counter/TOTAL.json`)
+    .then(response => {
+      if (!response.ok) throw new Error(`Visitor counter request failed: ${response.status}`);
+      return response.json();
+    })
+    .then(data => {
+      visitCount = data.count_unique ?? data.count ?? "0";
+      visitsMessage = "";
+      paintVisits();
+    })
+    .catch(error => {
+      console.error("Could not load the public visitor count", error);
+      visitsMessage = "visits_enable";
+      paintVisits();
+    });
 }
 
 try { root.dataset.theme = localStorage.getItem("theme") || "dark"; } catch (e) { root.dataset.theme = "dark"; }
+try { root.dataset.accent = localStorage.getItem("accent") || "sage"; } catch (e) { root.dataset.accent = "sage"; }
 $("#theme").innerHTML = IC.sun + IC.moon;
-$("#theme").onclick = () => {
+$("#theme").onclick = event => {
   const t = root.dataset.theme === "dark" ? "light" : "dark";
-  root.dataset.theme = t;
-  try { localStorage.setItem("theme", t); } catch (e) {}
+  const applyTheme = () => {
+    root.dataset.theme = t;
+    try { localStorage.setItem("theme", t); } catch (e) {}
+  };
+  if (document.startViewTransition) {
+    const button = event.currentTarget.getBoundingClientRect();
+    root.style.setProperty("--theme-origin", `${event.clientX || button.left + button.width / 2}px ${event.clientY || button.top + button.height / 2}px`);
+    document.startViewTransition(applyTheme);
+  } else {
+    applyTheme();
+  }
 };
 $("#lang").onclick = () => {
   const l = lang === "ar" ? "en" : "ar";
@@ -281,7 +397,32 @@ $("#lang").onclick = () => {
   render();
 };
 $("#menu").onclick = () => $("#nav").classList.toggle("open");
-$("#nav").onclick = () => $("#nav").classList.remove("open");
+$("#nav").onclick = async e => {
+  const installButton = e.target.closest("#inst");
+  if (installButton) {
+    if (!deferredInstallPrompt) {
+      window.alert(T("install_hint"));
+      return;
+    }
+    const prompt = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    try {
+      await prompt.prompt();
+      await prompt.userChoice;
+    } catch (error) {
+      console.error("App installation prompt failed", error);
+    }
+    return;
+  }
+  const button = e.target.closest("[data-accent]");
+  if (button) {
+    root.dataset.accent = button.dataset.accent;
+    try { localStorage.setItem("accent", button.dataset.accent); } catch (error) {}
+    document.querySelectorAll(".acc [data-accent]").forEach(item => item.classList.toggle("on", item === button));
+    return;
+  }
+  $("#nav").classList.remove("open");
+};
 function initCar() {
   document.querySelectorAll(".car").forEach(car => {
     const sw = car.querySelector(".swipe"), cards = [...sw.children];
@@ -343,5 +484,17 @@ pv.onclick = e => { if (e.target === pv || e.target.closest("button")) closePv()
 addEventListener("keydown", e => { if (e.key === "Escape") { closeLb(); closePv(); } });
 
 addEventListener("hashchange", route);
+addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  setLang(lang);
+});
+addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(error => console.error("Service worker registration failed", error));
+}
+initStats();
 setLang(lang);
 render();

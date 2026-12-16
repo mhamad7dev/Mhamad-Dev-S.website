@@ -1,22 +1,32 @@
 const UI = {
   ar: {
-    nav_home: "الرئيسية", nav_projects: "مشاريعي", nav_learn: "شروحات برمجية",
+    nav_home: "الرئيسية", nav_projects: "مشاريعي", nav_learn: "شروحات برمجية", nav_roadmap: "ابدأ من وين؟",
     projects: "مشاريعي", see: "شوف مشاريعي", learn: "شروحات برمجية",
     open: "فتح المشروع", code: "الكود على GitHub", nolive: "بدون رابط مباشر",
     hint: "اسحب يمين لعرض باقي المشاريع", back: "العودة إلى الشروحات",
     try: "جرّب بنفسك", search: "ابحث بالشروحات...", openTab: "فتح بتبويب جديد", latest: "آخر شرح", start: "شوف الشرح", suggest_t: "عندك فكرة لشرح؟", suggest_s: "احكيلي شو بدك تتعلم وبنزلو بمنشور جاي", suggest_b: "اقترح شرح", chan_t: "انضم لقناتي على تيليغرام", chan_s: "مشاريع جديدة مع الديمو والكود أول بأول", chan_b: "انضم للقناة", prev: "الشرح السابق", next: "الشرح التالي", all: "الكل", none: "ما في نتائج", new: "جديد", reel: "شوف الريل", share: "مشاركة", copy: "نسخ", copied: "تم النسخ ✓",
     nav_contact: "تواصل معي", contact: "تواصل معي", contact_btn: "تواصل معي",
-    post: "شوف البوست",
+    post: "شوف البوست", color: "اللون", quiz: "اختبر نفسك", score: "نتيجتك:",
+    rm_t: "ابدأ من وين؟", rm_sub: "خارطة طريق للمبتدئين خطوة خطوة. علّم اللي خلصتو وتابع تقدمك.",
+    rm_cta: "خارطة Front-end تعلّم خطوة بخطوة مع نشر أعمالك للعالم", rm_soon: "قريباً",
+    rm_done: "خلصت الخطوة", rm_undo: "تم ✓", rm_prog: "تقدمك",
+    install: "ثبّت الموقع كتطبيق", install_hint: "على iPhone: مشاركة ← إضافة إلى الشاشة الرئيسية. في المتصفحات الأخرى: اختر تثبيت التطبيق من القائمة.",
+    visitors: "زائر", visits_disabled: "عداد الزيارات غير مفعّل", visits_enable: "فعّل عرض العدد من إعدادات GoatCounter", visits_publish: "يظهر العداد بعد نشر الموقع",
     contact_sub: "عندك فكرة مشروع أو عم تواجه مشكلة بمشروعك ؟ تواصل معي لنشتغل على مشروعك سوا ونحول فكرتك لموقع جذاب للأنظار. هدول روابطي:"
   },
   en: {
-    nav_home: "Home", nav_projects: "Projects", nav_learn: "Coding tutorials",
+    nav_home: "Home", nav_projects: "Projects", nav_learn: "Coding tutorials", nav_roadmap: "Where to start?",
     projects: "My projects", see: "View my projects", learn: "Coding tutorials",
     open: "Open project", code: "Code on GitHub", nolive: "No live link",
     hint: "Swipe to see more projects", back: "Back to tutorials",
     try: "Try it yourself", search: "Search tutorials...", openTab: "Open in new tab", latest: "Latest tutorial", start: "View tutorial", suggest_t: "Have an idea for a tutorial?", suggest_s: "Tell me what you want to learn and I will cover it in a coming post", suggest_b: "Suggest a tutorial", chan_t: "Join my Telegram channel", chan_s: "New projects with live demo and code, first hand", chan_b: "Join the channel", prev: "Previous tutorial", next: "Next tutorial", all: "All", none: "No results", new: "New", reel: "Watch the reel", share: "Share", copy: "Copy", copied: "Copied ✓",
     nav_contact: "Contact", contact: "Contact me", contact_btn: "Contact me",
-    post: "View post",
+    post: "View post", color: "Accent", quiz: "Test yourself", score: "Your score:",
+    rm_t: "Where do I start?", rm_sub: "A step-by-step roadmap for beginners. Mark completed steps and track your progress.",
+    rm_cta: "A front-end roadmap: learn step by step and publish your work for the world.", rm_soon: "Coming soon",
+    rm_done: "Mark as done", rm_undo: "Done ✓", rm_prog: "Your progress",
+    install: "Install as an app", install_hint: "On iPhone: Share → Add to Home Screen. In other browsers, choose Install app from the menu.",
+    visitors: "visitors", visits_disabled: "Visitor counter not configured", visits_enable: "Enable public visitor counts in GoatCounter settings", visits_publish: "The counter appears after publishing the site",
     contact_sub: "Do you have a project idea, or are you facing a problem in your project? Get in touch with me so we can work on it together and transform your idea into an eye-catching website. Here are my links:"
   }
 };
@@ -32,7 +42,8 @@ const SITE = {
   instagram: "https://www.instagram.com/mhamad.adil.dev",
   github: "https://github.com/mhamad7dev",
   telegram: "https://t.me/Mhamad7Dev",
-  dm: "https://ig.me/m/mhamad.adil.dev"
+  dm: "https://ig.me/m/mhamad.adil.dev",
+  stats: "mhamad7dev"
 };
 
 const CONTACT = [
@@ -106,8 +117,12 @@ const TUTORIALS = [
   {
     id: "glass-border",
     cat: "CSS",
-    post: "", // حط رابط البوست هون، أو اتركه فاضي
-    reel: "", // حط رابط الريل هون، أو اتركه فاضي
+    post: "",
+    reel: "", 
+    quiz: [
+      { q: { ar: "أي خاصية بتغبّش اللي ورا العنصر؟", en: "Which property blurs what is behind the element?" }, o: ["object-fit", "backdrop-filter", "z-index"], a: 1 },
+      { q: { ar: "ليش لازم تكون الخلفية شبه شفافة؟", en: "Why should the background be semi-transparent?" }, o: { ar: ["حتى يكبر الخط", "حتى يشتغل الـ hover", "حتى يبيّن اللي وراه مغبّش"], en: ["To make the font bigger", "So hover works", "So the blurred background shows through"] }, a: 2 }
+    ],
     title: { ar: "كيف تعمل بوردر من زجاج", en: "How to make a glass border" },
     desc: { ar: "تأثير Glassmorphism بـ CSS فقط", en: "A Glassmorphism effect with CSS only" },
     demo: '<div class="demo blobs"><div class="glass-demo">Glass</div></div>',
@@ -138,6 +153,10 @@ const TUTORIALS = [
     cat: "CSS",
     post: "",
     reel: "",
+    quiz: [
+      { q: { ar: "شو بيقص الخلفية على شكل الحروف؟", en: "What clips the background to the letter shapes?" }, o: ["overflow: text", "background-clip: text", "text-align: clip"], a: 1 },
+      { q: { ar: "ليش منخلي لون الخط transparent؟", en: "Why do we make the text color transparent?" }, o: { ar: ["حتى يبيّن التدرج", "حتى يختفي النص", "حتى يصير أسرع"], en: ["So the gradient shows through", "To hide the text", "To make it faster"] }, a: 0 }
+    ],
     title: { ar: "كيف تعمل نص بألوان متدرجة", en: "How to make gradient text" },
     desc: { ar: "تلوين الخط بتدرج بدل لون واحد", en: "Color your text with a gradient instead of one color" },
     demo: '<div class="demo" style="background:#101a17"><div class="grad-demo">Gradient</div></div>',
@@ -164,6 +183,10 @@ const TUTORIALS = [
     cat: "JavaScript", isNew: true,
     post: "",
     reel: "",
+    quiz: [
+      { q: { ar: "شو الدالة اللي بتنسخ النص للحافظة؟", en: "Which function copies text to the clipboard?" }, o: ["document.write", "window.copy", "navigator.clipboard.writeText"], a: 2 },
+      { q: { ar: "ليش منغيّر نص الزر بعد النسخ؟", en: "Why change the button text after copying?" }, o: { ar: ["حتى يسرّع الموقع", "حتى الزائر يعرف إنو انتسخ", "حتى يتغيّر لون الصفحة"], en: ["To speed up the site", "So the visitor knows it was copied", "To change the page color"] }, a: 1 }
+    ],
     title: { ar: "كيف تعمل زر نسخ بـ JavaScript", en: "How to make a copy button with JavaScript" },
     desc: { ar: "نسخ نص للحافظة بضغطة زر", en: "Copy text to the clipboard with one click" },
     demo: '<div class="demo" style="background:#101a17"><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'Hello!\');this.textContent=\'Copied ✓\'">Copy</button></div>',
@@ -340,4 +363,19 @@ update();
   }
 }`
   }
+];
+
+const ROADMAP = [
+  { cat: "HTML", time: { ar: "أسبوعين", en: "2 weeks" },
+    title: { ar: "HTML: هيكل الصفحة", en: "HTML: page structure" },
+    desc: { ar: "العناوين والفقرات والصور والروابط والنماذج.", en: "Headings, paragraphs, images, links and forms." } },
+  { cat: "CSS", time: { ar: "3 أسابيع", en: "3 weeks" },
+    title: { ar: "CSS: الشكل والتصميم", en: "CSS: style and design" },
+    desc: { ar: "الألوان والتخطيط (Flexbox وGrid) والتجاوب مع الشاشات والتأثيرات.", en: "Colors, layout (Flexbox and Grid), responsive design and effects." } },
+  { cat: "JavaScript", time: { ar: "4 أسابيع", en: "4 weeks" },
+    title: { ar: "JavaScript: الحركة والتفاعل", en: "JavaScript: interaction" },
+    desc: { ar: "المتغيرات والدوال والأحداث والتعامل مع الصفحة (DOM).", en: "Variables, functions, events and working with the DOM." } },
+  { cat: "Git", time: { ar: "أسبوع", en: "1 week" },
+    title: { ar: "Git وGitHub: حفظ ونشر شغلك", en: "Git and GitHub: save and publish your work" },
+    desc: { ar: "حفظ نسخ مشروعك ورفعها ومشاركتها ونشر موقعك مجاناً.", en: "Save versions of your project, push and share it, and publish your site for free." } },
 ];
