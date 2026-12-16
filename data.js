@@ -35,7 +35,6 @@ const SITE = {
   dm: "https://ig.me/m/mhamad.adil.dev"
 };
 
-/* صفحة التواصل: icon = tg أو gh أو ig. لإضافة رابط انسخ كتلة { ... } */
 const CONTACT = [
   { icon: "tg", title: { ar: "قناتي على تيليغرام", en: "My Telegram channel" }, handle: "@Mhamad7Dev", url: "https://t.me/Mhamad7Dev" },
   { icon: "gh", title: { ar: "حسابي على GitHub", en: "My GitHub" }, handle: "@mhamad7dev", url: "https://github.com/mhamad7dev" },
@@ -137,8 +136,8 @@ const TUTORIALS = [
   {
     id: "gradient-text",
     cat: "CSS",
-    post: "", // حط رابط البوست هون، أو اتركه فاضي
-    reel: "", // حط رابط الريل هون، أو اتركه فاضي
+    post: "",
+    reel: "",
     title: { ar: "كيف تعمل نص بألوان متدرجة", en: "How to make gradient text" },
     desc: { ar: "تلوين الخط بتدرج بدل لون واحد", en: "Color your text with a gradient instead of one color" },
     demo: '<div class="demo" style="background:#101a17"><div class="grad-demo">Gradient</div></div>',
@@ -163,8 +162,8 @@ const TUTORIALS = [
   {
     id: "copy-button",
     cat: "JavaScript", isNew: true,
-    post: "", // حط رابط البوست هون، أو اتركه فاضي
-    reel: "", // حط رابط الريل هون، أو اتركه فاضي
+    post: "",
+    reel: "",
     title: { ar: "كيف تعمل زر نسخ بـ JavaScript", en: "How to make a copy button with JavaScript" },
     desc: { ar: "نسخ نص للحافظة بضغطة زر", en: "Copy text to the clipboard with one click" },
     demo: '<div class="demo" style="background:#101a17"><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'Hello!\');this.textContent=\'Copied ✓\'">Copy</button></div>',

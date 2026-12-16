@@ -1,10 +1,10 @@
 const $ = s => document.querySelector(s);
 const app = $("#app"), root = document.documentElement;
 let lang = "ar";
-let q = "", cat = ""; // حالة البحث والفلترة بصفحة الشروحات
+let q = "", cat = "";
 try { lang = localStorage.getItem("lang") || "ar"; } catch (e) {}
 
-const L = x => (x && !Array.isArray(x) && typeof x === "object") ? x[lang] : x; // يختار النص حسب اللغة
+const L = x => (x && !Array.isArray(x) && typeof x === "object") ? x[lang] : x;
 const T = k => UI[lang][k];
 const IC = {
   sun: '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
@@ -112,7 +112,6 @@ function setLang(l) {
   $("#nav").innerHTML = ["home", "projects", "learn", "contact"].map(k => `<a href="#${k}">${T("nav_" + k)}</a>`).join("");
 }
 
-// سلايدرات "جرّب بنفسك" + زر نسخ الكود
 function copyText(txt, btn, back = T("copy")) {
   const done = () => { btn.textContent = T("copied"); setTimeout(() => { btn.textContent = back; }, 1500); };
   const fallback = () => {
@@ -163,14 +162,13 @@ function initTutorial(t) {
   };
 }
 
-// تأثير الاسم: تدرّج بألوان الموقع + مربع تحديد بيمشي حرف حرف من اليسار لليمين
 let nameT;
 function initName() {
   clearInterval(nameT);
   const h = $(".nm");
   if (!h) return;
   const chars = [...h.querySelectorAll(".ch")], box = h.querySelector(".nm-box");
-  // قياس موقع كل حرف حتى يكمل التدرج بين الحروف بشكل متصل
+
   const metrics = () => {
     const nr = h.getBoundingClientRect();
     h.style.setProperty("--tw", nr.width + "px");
@@ -324,7 +322,7 @@ app.addEventListener("click", e => {
 });
 lb.onclick = closeLb;
 
-// معاينة المشروع جوا الموقع بإطار موبايل زجاجي
+
 const pv = document.createElement("div");
 pv.className = "pv";
 pv.innerHTML = '<div class="pvf glass"><div class="pvh"><b></b><a target="_blank" rel="noopener"></a><button class="glass" aria-label="close">✕</button></div><iframe title="preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div>';
