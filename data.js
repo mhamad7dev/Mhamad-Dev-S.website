@@ -12,7 +12,6 @@ const UI = {
     rm_cta: "خارطة Front-end تعلّم خطوة بخطوة مع نشر أعمالك للعالم", rm_soon: "قريباً",
     rm_done: "خلصت الخطوة", rm_undo: "تم ✓", rm_prog: "تقدمك",
     install: "ثبّت الموقع كتطبيق", install_hint: "على iPhone: مشاركة ← إضافة إلى الشاشة الرئيسية. في المتصفحات الأخرى: اختر تثبيت التطبيق من القائمة.",
-    visitors: "زائر", visits_disabled: "عداد الزيارات غير مفعّل", visits_enable: "فعّل عرض العدد من إعدادات GoatCounter", visits_publish: "يظهر العداد بعد نشر الموقع",
     admin_title: "لوحة الإحصاءات", admin_key: "مفتاح GoatCounter", admin_save: "حفظ وقراءة الإحصاءات", admin_remove: "حذف المفتاح", admin_refresh: "تحديث", admin_today: "زوار اليوم", admin_week: "آخر 7 أيام", admin_month: "آخر 30 يوم", admin_pages: "أكثر الصفحات زيارة", admin_sources: "مصادر الزيارات", admin_error: "تعذر قراءة الإحصاءات. تأكد من صحة المفتاح ومن صلاحيات القراءة.",
     contact_sub: "عندك فكرة مشروع أو عم تواجه مشكلة بمشروعك ؟ تواصل معي لنشتغل على مشروعك سوا ونحول فكرتك لموقع جذاب للأنظار. هدول روابطي:"
   },
@@ -29,7 +28,6 @@ const UI = {
     rm_cta: "A front-end roadmap: learn step by step and publish your work for the world.", rm_soon: "Coming soon",
     rm_done: "Mark as done", rm_undo: "Done ✓", rm_prog: "Your progress",
     install: "Install as an app", install_hint: "On iPhone: Share → Add to Home Screen. In other browsers, choose Install app from the menu.",
-    visitors: "visitors", visits_disabled: "Visitor counter not configured", visits_enable: "Enable public visitor counts in GoatCounter settings", visits_publish: "The counter appears after publishing the site",
     admin_title: "Analytics dashboard", admin_key: "GoatCounter key", admin_save: "Save and load analytics", admin_remove: "Remove key", admin_refresh: "Refresh", admin_today: "Visitors today", admin_week: "Last 7 days", admin_month: "Last 30 days", admin_pages: "Most visited pages", admin_sources: "Traffic sources", admin_error: "Could not load analytics. Check the key and read permissions.",
     contact_sub: "Do you have a project idea, or are you facing a problem in your project? Get in touch with me so we can work on it together and transform your idea into an eye-catching website. Here are my links:"
   }

@@ -2,7 +2,7 @@ const $ = s => document.querySelector(s);
 const app = $("#app"), root = document.documentElement;
 let lang = "ar";
 let q = "", cat = "";
-let deferredInstallPrompt = null, visitCount = null, visitsMessage = "";
+let deferredInstallPrompt = null;
 try { lang = localStorage.getItem("lang") || "ar"; } catch (e) {}
 
 const L = x => (x && !Array.isArray(x) && typeof x === "object") ? x[lang] : x;
@@ -183,7 +183,6 @@ function setLang(l) {
   root.dir = l === "ar" ? "rtl" : "ltr";
   $("#lang").textContent = l === "ar" ? "EN" : "ع";
   $("#nav").innerHTML = ["home", "projects", "learn", "roadmap", "contact"].map(k => `<a href="#${k}">${T("nav_" + k)}</a>`).join("") + accRow() + installRow();
-  paintVisits();
 }
 
 function copyText(txt, btn, back = T("copy")) {
@@ -530,16 +529,6 @@ function route() {
   vt = setTimeout(() => { render(); track(); veil.classList.remove("on"); }, 280);
 }
 
-function paintVisits() {
-  let counter = $("#vc");
-  if (!counter) {
-    counter = document.createElement("span");
-    counter.id = "vc";
-    $("footer").appendChild(counter);
-  }
-  counter.textContent = ` · ${visitCount !== null ? `${visitCount} ${T("visitors")}` : T(visitsMessage || (SITE.stats ? "visits_enable" : "visits_disabled"))}`;
-}
-
 function track() {
   if (window.goatcounter && window.goatcounter.count) {
     window.goatcounter.count({ path: "/" + (location.hash.slice(1) || "home") });
@@ -547,13 +536,8 @@ function track() {
 }
 
 function initStats() {
-  paintVisits();
   if (!SITE.stats) return;
-  if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
-    visitsMessage = "visits_publish";
-    paintVisits();
-    return;
-  }
+  if (location.hostname === "localhost" || location.hostname === "127.0.0.1") return;
   if (!document.querySelector("script[data-goatcounter]")) {
     const script = document.createElement("script");
     script.async = true;
@@ -563,21 +547,6 @@ function initStats() {
     script.onload = track;
     document.head.appendChild(script);
   }
-  fetch(`https://${SITE.stats}.goatcounter.com/counter/TOTAL.json`)
-    .then(response => {
-      if (!response.ok) throw new Error(`Visitor counter request failed: ${response.status}`);
-      return response.json();
-    })
-    .then(data => {
-      visitCount = data.count_unique ?? data.count ?? "0";
-      visitsMessage = "";
-      paintVisits();
-    })
-    .catch(error => {
-      console.error("Could not load the public visitor count", error);
-      visitsMessage = "visits_enable";
-      paintVisits();
-    });
 }
 
 function goatDateRange(days) {
