@@ -852,6 +852,65 @@ nav.open a:nth-child(4) {
   padding: 18px;
   background: #18231f;
 }
+.theme-toggle-demo {
+  height: auto;
+  min-height: 240px;
+  padding: 24px;
+  background: linear-gradient(135deg, #263b34, #d8c39a);
+}
+.theme-toggle-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: min(100%, 520px);
+  min-height: 150px;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  background: #0e1513;
+  color: #ecefe9;
+  transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+}
+.theme-toggle-card[data-theme-demo="light"] {
+  border-color: rgba(23, 34, 30, 0.13);
+  background: #eef1ec;
+  color: #17221e;
+}
+.theme-toggle-kicker {
+  color: #9bbfa9;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.theme-toggle-card[data-theme-demo="light"] .theme-toggle-kicker {
+  color: #3f7357;
+}
+.theme-toggle-card h3 {
+  margin: 4px 0;
+}
+.theme-toggle-card p {
+  color: #9aa8a1;
+}
+.theme-toggle-card[data-theme-demo="light"] p {
+  color: #51625a;
+}
+.theme-toggle-button {
+  flex: 0 0 52px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.theme-toggle-icon {
+  font-size: 1.25rem;
+}
 .hover-gallery {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -70,7 +70,7 @@ const ACC = [["sage", "#9bbfa9"], ["gold", "#d8c39a"], ["blue", "#8fb4de"], ["or
 const accRow = () => `<div class="acc"><span>${T("color")}</span>${ACC.map(([name, color]) => `<button type="button" data-accent="${name}" style="--c:${color}" class="${root.dataset.accent === name ? "on" : ""}" aria-label="${name}"></button>`).join("")}</div>`;
 const installRow = () => `<button type="button" class="inst" id="inst">${T("install")}</button>`;
 const latest = () => {
-  const t = TUTORIALS[TUTORIALS.length - 1];
+  const t = TUTORIALS.find(item => item.latest) || TUTORIALS[TUTORIALS.length - 1];
   if (!t) return "";
   return `<section class="view"><div class="card latest glass"><span class="lbl">${T("latest")}</span><b>${L(t.title)}</b><small>${L(t.desc)}</small>
 <div class="btns"><a class="btn" href="#learn/${t.id}">${T("start")}</a>${mediaLinks(t, "btn ghost")}</div></div></section>`;
@@ -359,6 +359,29 @@ function initTutorial(t) {
     code.innerHTML = highlightCode(value);
   };
   showCode(t.code);
+  if (t.id === "theme-toggle" && demo) {
+    const card = demo.querySelector("[data-theme-demo]");
+    const button = demo.querySelector(".theme-toggle-button");
+    const icon = demo.querySelector(".theme-toggle-icon");
+    if (card && button) {
+      let theme = "dark";
+      try {
+        theme = localStorage.getItem("theme-demo") || "dark";
+      } catch (error) {}
+      const applyDemoTheme = value => {
+        card.dataset.themeDemo = value;
+        button.setAttribute("aria-pressed", value === "dark");
+        button.setAttribute("aria-label", value === "dark" ? "Switch to light mode" : "Switch to dark mode");
+        if (icon) icon.textContent = value === "dark" ? "☀️" : "🌙";
+      };
+      applyDemoTheme(theme);
+      button.onclick = () => {
+        const next = card.dataset.themeDemo === "dark" ? "light" : "dark";
+        applyDemoTheme(next);
+        try { localStorage.setItem("theme-demo", next); } catch (error) {}
+      };
+    }
+  }
   if (t.rating) {
     const card = demo && demo.querySelector("[data-emoji-rating]");
     if (card) {

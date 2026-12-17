@@ -210,6 +210,47 @@ const TUTORIALS = [
     code: "const btn = document.querySelector('#copy');\n\nbtn.addEventListener('click', async () => {\n  await navigator.clipboard.writeText('Hello!');\n  btn.textContent = 'Copied ✓';\n});"
   },
   {
+    id: "theme-toggle",
+    cat: "JavaScript",
+    isNew: true,
+    latest: true,
+    post: "",
+    reel: "",
+    quiz: [
+      {
+        q: { ar: "وين نخزّن اسم الثيم المختار؟", en: "Where do we store the selected theme?" },
+        o: { ar: ["داخل localStorage", "داخل الكود فقط", "داخل عنوان الصفحة"], en: ["In localStorage", "Only in the code", "In the page address"] },
+        a: 0
+      },
+      {
+        q: { ar: "ليش منربط الثيم مع data-theme؟", en: "Why do we use a data-theme attribute?" },
+        o: { ar: ["لتطبيق متغيرات CSS حسب الوضع", "لتغيير اسم الملف", "لتخزين الصور"], en: ["To apply CSS variables for the selected mode", "To rename a file", "To store images"] },
+        a: 0
+      }
+    ],
+    title: { ar: "كيف تعمل زر تبديل الوضع الداكن والفاتح", en: "How to toggle dark and light mode" },
+    desc: { ar: "زر تبديل مع حفظ الاختيار في المتصفح", en: "A theme toggle that saves the visitor's choice" },
+    demo: '<div class="demo theme-toggle-demo"><div class="theme-toggle-card" data-theme-demo="dark"><div><span class="theme-toggle-kicker">Theme preview</span><h3>الوضع الداكن والفاتح</h3><p>اختيار الثيم محفوظ تلقائياً.</p></div><button class="theme-toggle-button" type="button" aria-label="Switch theme"><span class="theme-toggle-icon" aria-hidden="true">☀️</span></button></div></div>',
+    img: "",
+    steps: {
+      ar: [
+        "أنشئ زر وضع داكن/فاتح وأعطه معرفاً مثل theme-toggle.",
+        "قرأ الاختيار المحفوظ من localStorage عند تحميل الصفحة.",
+        "استعمل data-theme على عنصر root لتبديل متغيرات CSS.",
+        "عند الضغط، بدّل الثيم واحفظ القيمة الجديدة في localStorage.",
+        "استخدم طلب جهاز الزائر كقيمة افتراضية إذا ما في اختيار محفوظ."
+      ],
+      en: [
+        "Create a dark/light mode button and give it an ID such as theme-toggle.",
+        "Read the saved preference from localStorage when the page loads.",
+        "Use a data-theme attribute on the root element to switch CSS variables.",
+        "On click, switch the theme and save the new value in localStorage.",
+        "Use the visitor's device preference as the default if no choice is saved."
+      ]
+    },
+    code: "<button id=\"theme-toggle\" type=\"button\" aria-label=\"Switch theme\">\n  <span aria-hidden=\"true\">☀️</span>\n</button>\n\n<script>\nconst root = document.documentElement;\nconst button = document.querySelector('#theme-toggle');\n\nconst savedTheme = localStorage.getItem('theme');\nconst deviceTheme = matchMedia('(prefers-color-scheme: dark)').matches\n  ? 'dark'\n  : 'light';\n\nfunction applyTheme(theme) {\n  root.dataset.theme = theme;\n  localStorage.setItem('theme', theme);\n  button.setAttribute('aria-pressed', theme === 'dark');\n}\n\napplyTheme(savedTheme || deviceTheme);\n\nbutton.addEventListener('click', () => {\n  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';\n  applyTheme(next);\n});\n</script>\n\n<style>\n:root { --bg: #ffffff; --text: #17221e; }\n:root[data-theme=\"dark\"] { --bg: #0e1513; --text: #ecefe9; }\n\nbody { background: var(--bg); color: var(--text); }\n</style>"
+  },
+  {
     id: "emoji-rating",
     isNew: true,
     post: "https://www.instagram.com/p/DgiVS_BmpKV/?gwpx=MXF1N3JvNzRiNmoxYw==",
