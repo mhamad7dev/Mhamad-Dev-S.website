@@ -19,6 +19,27 @@ const IC = {
 };
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+function highlightCode(source) {
+  const tokenPattern = /(<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/.*?$|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|<\/?[A-Za-z][^>]*>|\b(?:const|let|var|function|return|if|else|for|while|switch|case|break|class|new|async|await|try|catch|throw|this|document|window|navigator|addEventListener|querySelector|querySelectorAll|display|grid|flex|position|width|height|color|background|border|margin|padding|font|transform|transition|rgba|repeat|var)\b|\b\d+(?:\.\d+)?(?:px|rem|vw|vh|deg|s|ms|%)?\b)/gm;
+  return source.split("\n").map((line, index) => {
+    let html = "";
+    let last = 0;
+    for (const match of line.matchAll(tokenPattern)) {
+      html += esc(line.slice(last, match.index));
+      const token = match[0];
+      let cls = "syn-number";
+      if (/^(<!--|\/\*|\/\/)/.test(token)) cls = "syn-comment";
+      else if (/^["'`]/.test(token)) cls = "syn-string";
+      else if (/^<[!/]/.test(token) || /^<\//.test(token) || /^<[A-Za-z]/.test(token)) cls = "syn-tag";
+      else cls = "syn-keyword";
+      html += `<span class="${cls}">${esc(token)}</span>`;
+      last = match.index + token.length;
+    }
+    html += esc(line.slice(last));
+    return `<span class="code-line"><span class="line-no" aria-hidden="true">${index + 1}</span><span class="line-code">${html || " "}</span></span>`;
+  }).join("");
+}
+
 const card = p => `
 <article class="card proj">
   <img src="${p.img}" alt="${p.title}" loading="lazy" decoding="async"${p.fit ? ` style="object-fit:${p.fit};object-position:center"` : ""}>
@@ -74,6 +95,30 @@ const roadmap = () => {
 <div class="rmbar glass"><span>${T("rm_prog")}</span><div class="rmtrack"><i style="width:${done.length / ROADMAP.length * 100}%"></i></div><b>${done.length}/${ROADMAP.length}</b></div>
 <div class="rm">${ROADMAP.map((step, i) => roadmapStep(step, i, done.includes(step.cat))).join("")}</div></section>`;
 };
+const admin = () => `
+<section class="view admin-view">
+  <h2>${T("admin_title")}</h2>
+  <form id="admin-key-form" class="admin-key glass">
+    <label for="admin-key">${T("admin_key")}</label>
+    <input id="admin-key" type="password" autocomplete="off" spellcheck="false">
+    <div class="admin-actions">
+      <button class="btn" type="submit">${T("admin_save")}</button>
+      <button class="btn ghost" id="admin-remove" type="button">${T("admin_remove")}</button>
+      <button class="btn ghost" id="admin-refresh" type="button">${T("admin_refresh")}</button>
+    </div>
+  </form>
+  <p class="admin-status mu" id="admin-status" aria-live="polite"></p>
+  <div class="admin-cards">
+    <article class="glass"><span>${T("admin_today")}</span><b id="admin-today">—</b></article>
+    <article class="glass"><span>${T("admin_week")}</span><b id="admin-week">—</b></article>
+    <article class="glass"><span>${T("admin_month")}</span><b id="admin-month">—</b></article>
+  </div>
+  <div class="admin-chart glass" id="admin-chart"><div class="admin-chart-bars"></div></div>
+  <div class="admin-grid">
+    <section class="glass"><h3>${T("admin_pages")}</h3><ol id="admin-pages"></ol></section>
+    <section class="glass"><h3>${T("admin_sources")}</h3><ol id="admin-sources"></ol></section>
+  </div>
+</section>`;
 const channel = () => `<section class="view"><div class="chan"><span class="ico">${IC.tg}</span><div class="tx"><b>${T("chan_t")}</b><small>${T("chan_s")}</small></div><a class="btn" href="${SITE.telegram}" target="_blank" rel="noopener">${T("chan_b")}</a></div></section>`;
 const tnav = t => {
   const i = TUTORIALS.indexOf(t), p = TUTORIALS[i - 1], n = TUTORIALS[i + 1];
@@ -93,7 +138,7 @@ const tutorial = t => `
   <a class="back" href="#learn">${T("back")}</a>
   <h2>${L(t.title)}</h2>
   <p class="mu">${L(t.desc)}</p>
-  <div class="acts">${mediaLinks(t)}<button class="btn ghost" id="share">${T("share")}</button></div>
+  <div class="acts">${mediaLinks(t)}<button class="btn ghost" id="share">${T("share")}</button><button class="btn ghost" id="share-card">${T("share_card")}</button></div>
   ${t.demo || ""}
   ${t.controls ? `<div class="play glass"><b>${T("try")}</b>${t.controls.map(c => `<label><span>${L(c.label)}</span><input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" value="${c.value}"><output id="v-${c.id}"></output></label>`).join("")}</div>` : ""}
   ${t.img ? `<img class="tut-img" src="${t.img}" alt="${L(t.title)}">` : ""}
@@ -128,7 +173,8 @@ ${channel()}`,
 <input class="search glass" id="q" type="search" placeholder="${T("search")}" value="${esc(q)}">
 ${cats().length > 1 ? `<div class="chips">${chips()}</div>` : ""}
 <div class="tl">${list()}</div>${suggest()}</section>`,
-  roadmap
+  roadmap,
+  admin
 };
 
 function setLang(l) {
@@ -153,8 +199,167 @@ function copyText(txt, btn, back = T("copy")) {
   else fallback();
 }
 
+function wrapCanvasText(ctx, text, maxWidth) {
+  const words = text.split(/\s+/);
+  const lines = [];
+  let line = "";
+  words.forEach(word => {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = test;
+    }
+  });
+  if (line) lines.push(line);
+  return lines;
+}
+
+function canvasRoundRect(ctx, x, y, width, height, radius) {
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(x, y, width, height, radius);
+    return;
+  }
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + width - radius, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+  ctx.lineTo(x + width, y + height - radius);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  ctx.lineTo(x + radius, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+async function shareTutorialCard(t) {
+  const button = $("#share-card");
+  if (!button) return;
+  button.disabled = true;
+  const oldText = button.textContent;
+  button.textContent = lang === "ar" ? "جاري تجهيز البطاقة..." : "Preparing card...";
+
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1920;
+    const ctx = canvas.getContext("2d");
+    const gradient = ctx.createLinearGradient(0, 0, 1080, 1920);
+    gradient.addColorStop(0, "#152a22");
+    gradient.addColorStop(0.55, "#0e1513");
+    gradient.addColorStop(1, "#26372f");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    ctx.fillStyle = "rgba(255,255,255,0.07)";
+    ctx.beginPath();
+    ctx.arc(920, 220, 280, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(180, 1740, 260, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(216,195,154,0.55)";
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    canvasRoundRect(ctx, 70, 70, 940, 1780, 46);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#d8c39a";
+    ctx.textAlign = "right";
+    ctx.direction = "rtl";
+    ctx.font = "700 74px sans-serif";
+    ctx.fillText("MA", 940, 175);
+
+    ctx.fillStyle = "#ecefe9";
+    ctx.font = "700 58px sans-serif";
+    const title = L(t.title);
+    const titleLines = wrapCanvasText(ctx, title, 820).slice(0, 4);
+    let y = 330;
+    titleLines.forEach(line => {
+      ctx.fillText(line, 940, y);
+      y += 82;
+    });
+
+    ctx.fillStyle = "#9aa8a1";
+    ctx.font = "400 36px sans-serif";
+    ctx.direction = lang === "ar" ? "rtl" : "ltr";
+    ctx.textAlign = lang === "ar" ? "right" : "left";
+    const desc = wrapCanvasText(ctx, L(t.desc), 820).slice(0, 3);
+    y += 24;
+    desc.forEach(line => {
+      ctx.fillText(line, lang === "ar" ? 940 : 140, y);
+      y += 54;
+    });
+
+    ctx.direction = "ltr";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(255,255,255,0.055)";
+    ctx.strokeStyle = "rgba(236,239,233,0.14)";
+    ctx.beginPath();
+    canvasRoundRect(ctx, 140, y + 80, 800, 650, 32);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.save();
+    ctx.beginPath();
+    canvasRoundRect(ctx, 140, y + 80, 800, 650, 32);
+    ctx.clip();
+    ctx.fillStyle = "#dfe9e3";
+    ctx.font = "600 31px monospace";
+    const codeLines = t.code.replace(/\s+/g, " ").trim().slice(0, 270).split(/(.{0,42}(?:\s|$))/).filter(Boolean).slice(0, 16);
+    let codeY = y + 150;
+    codeLines.forEach(line => {
+      ctx.fillText(line.trim(), 180, codeY);
+      codeY += 43;
+    });
+    ctx.restore();
+
+    ctx.fillStyle = "#d8c39a";
+    ctx.font = "700 38px sans-serif";
+    ctx.textAlign = "center";
+    ctx.direction = "ltr";
+    ctx.fillText("mhamad7dev.github.io/Mhamad-Dev-S.website", 540, 1690);
+
+    ctx.fillStyle = "#9aa8a1";
+    ctx.font = "400 30px sans-serif";
+    ctx.fillText(lang === "ar" ? "تعلم برمجة الواجهات خطوة بخطوة" : "Learn front-end development step by step", 540, 1745);
+
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png", 1));
+    if (!blob) throw new Error("Could not create tutorial card");
+    const file = new File([blob], `ma-${t.id}.png`, { type: "image/png" });
+    const shareData = { files: [file], title: L(t.title), text: `${L(t.title)}\n${location.href}` };
+
+    if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+      await navigator.share(shareData);
+    } else {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  } catch (error) {
+    if (error && error.name !== "AbortError") console.error("Could not share tutorial card", error);
+  } finally {
+    button.disabled = false;
+    button.textContent = oldText;
+  }
+}
+
 function initTutorial(t) {
   const demo = $(".demo"), code = $("#code");
+  const showCode = value => {
+    code.dataset.raw = value;
+    code.innerHTML = highlightCode(value);
+  };
+  showCode(t.code);
   if (t.rating) {
     const card = demo && demo.querySelector("[data-emoji-rating]");
     if (card) {
@@ -180,7 +385,7 @@ function initTutorial(t) {
         $("#v-" + c.id).textContent = v;
         out = out.split("{" + c.id + "}").join(v);
       });
-      code.textContent = out;
+      showCode(out);
     };
     t.controls.forEach(c => { $("#c-" + c.id).oninput = upd; });
     upd();
@@ -199,7 +404,8 @@ function initTutorial(t) {
       }
     };
   }));
-  $("#copy").onclick = () => copyText(code.textContent, $("#copy"));
+  $("#copy").onclick = () => copyText(code.dataset.raw || t.code, $("#copy"));
+  $("#share-card").onclick = () => shareTutorialCard(t);
   $("#share").onclick = () => {
     if (navigator.share) navigator.share({ title: L(t.title), url: location.href }).catch(() => {});
     else copyText(location.href, $("#share"), T("share"));
@@ -304,6 +510,7 @@ function render() {
   prog.style.opacity = t ? 1 : 0;
   updProg();
   if (t) initTutorial(t);
+  if (p === "admin") initAdmin();
   initLearn();
   initName();
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.hash === "#" + p));
@@ -371,6 +578,119 @@ function initStats() {
       visitsMessage = "visits_enable";
       paintVisits();
     });
+}
+
+function goatDateRange(days) {
+  const end = new Date();
+  end.setMinutes(0, 0, 0);
+  const start = new Date(end);
+  start.setUTCDate(start.getUTCDate() - days);
+  return `start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`;
+}
+
+async function goatApi(path, key) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await fetch(`https://${SITE.stats}.goatcounter.com${path}`, {
+      headers: {
+        "Authorization": `Bearer ${key}`,
+        "Content-Type": "application/json"
+      }
+    });
+    if (response.ok) return response.json();
+    if (response.status === 429 && attempt === 0) {
+      await new Promise(resolve => setTimeout(resolve, 900));
+      continue;
+    }
+    let message = T("admin_error");
+    try {
+      const body = await response.json();
+      message = body.error || body.Error || message;
+    } catch (error) {}
+    throw new Error(message);
+  }
+}
+
+function sourceLabel(name) {
+  const value = String(name || "").toLowerCase();
+  if (!value) return lang === "ar" ? "دخول مباشر" : "Direct";
+  if (value.includes("instagram")) return "Instagram";
+  if (value.includes("telegram") || value.includes("t.me")) return "Telegram";
+  if (value.includes("google") || value.includes("bing") || value.includes("duckduckgo")) return lang === "ar" ? "محرك بحث" : "Search";
+  if (value.includes("github")) return "GitHub";
+  return name;
+}
+
+async function loadAdminStats(key) {
+  const status = $("#admin-status");
+  const range = goatDateRange(30);
+  status.textContent = lang === "ar" ? "جارٍ تحميل الإحصاءات..." : "Loading analytics...";
+  try {
+    const total = await goatApi(`/api/v0/stats/total?${range}`, key);
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const hits = await goatApi(`/api/v0/stats/hits?${range}&limit=100&group=day`, key);
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const refs = await goatApi(`/api/v0/stats/toprefs?${range}&limit=100`, key);
+    const daily = (total.stats || []).filter(item => item.day).slice(-30);
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const todayRow = daily.find(item => item.day === todayKey);
+    const today = todayRow ? (todayRow.daily ?? 0) : (daily[daily.length - 1]?.daily ?? 0);
+    const week = daily.slice(-7).reduce((sum, item) => sum + (item.daily || 0), 0);
+    const month = daily.reduce((sum, item) => sum + (item.daily || 0), 0);
+    $("#admin-today").textContent = String(today);
+    $("#admin-week").textContent = String(week);
+    $("#admin-month").textContent = String(month);
+
+    const chart = $("#admin-chart");
+    const max = Math.max(1, ...daily.map(item => item.daily || 0));
+    chart.innerHTML = `<div class="admin-chart-bars">${daily.map(item => {
+      const height = Math.max(4, Math.round(((item.daily || 0) / max) * 100));
+      const label = item.day ? item.day.slice(5) : "";
+      return `<span title="${label}: ${item.daily || 0}" style="height:${height}%"><i>${item.daily || 0}</i><small>${label}</small></span>`;
+    }).join("")}</div>`;
+
+    const pages = (hits.hits || []).slice(0, 8);
+    $("#admin-pages").innerHTML = pages.length ? pages.map(item =>
+      `<li><span>${esc(item.title || item.path || "/")}</span><b>${item.count || 0}</b></li>`
+    ).join("") : `<li><span>${lang === "ar" ? "لا توجد بيانات بعد" : "No data yet"}</span><b>0</b></li>`;
+
+    const sourceMap = new Map();
+    (refs.stats || []).forEach(item => {
+      const label = sourceLabel(item.name);
+      sourceMap.set(label, (sourceMap.get(label) || 0) + (item.count || 0));
+    });
+    const sources = [...sourceMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+    $("#admin-sources").innerHTML = sources.length ? sources.map(([name, count]) =>
+      `<li><span>${esc(name)}</span><b>${count}</b></li>`
+    ).join("") : `<li><span>${lang === "ar" ? "لا توجد مصادر بعد" : "No sources yet"}</span><b>0</b></li>`;
+    status.textContent = lang === "ar" ? "تم تحديث الإحصاءات من GoatCounter" : "Analytics updated from GoatCounter";
+  } catch (error) {
+    status.textContent = error.message || T("admin_error");
+  }
+}
+
+function initAdmin() {
+  const form = $("#admin-key-form");
+  if (!form) return;
+  let key = "";
+  try { key = localStorage.getItem("ma-goat-api-key") || ""; } catch (error) {}
+  $("#admin-key").value = key;
+  form.onsubmit = event => {
+    event.preventDefault();
+    key = $("#admin-key").value.trim();
+    if (!key) return;
+    try { localStorage.setItem("ma-goat-api-key", key); } catch (error) {}
+    loadAdminStats(key);
+  };
+  $("#admin-remove").onclick = () => {
+    try { localStorage.removeItem("ma-goat-api-key"); } catch (error) {}
+    $("#admin-key").value = "";
+    $("#admin-status").textContent = lang === "ar" ? "تم حذف المفتاح من هذا المتصفح" : "Key removed from this browser";
+  };
+  $("#admin-refresh").onclick = () => {
+    key = $("#admin-key").value.trim();
+    if (key) loadAdminStats(key);
+  };
+  if (key) loadAdminStats(key);
 }
 
 try { root.dataset.theme = localStorage.getItem("theme") || "dark"; } catch (e) { root.dataset.theme = "dark"; }
@@ -495,6 +815,20 @@ addEventListener("appinstalled", () => {
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("sw.js").catch(error => console.error("Service worker registration failed", error));
 }
+function initSplash() {
+  let seen = false;
+  try { seen = sessionStorage.getItem("ma-splash") === "1"; } catch (error) {}
+  if (seen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const splash = document.createElement("div");
+  splash.className = "splash";
+  splash.setAttribute("role", "presentation");
+  splash.innerHTML = '<div class="splash-mark"><span>MA</span></div>';
+  document.body.appendChild(splash);
+  try { sessionStorage.setItem("ma-splash", "1"); } catch (error) {}
+  setTimeout(() => splash.classList.add("hide"), 850);
+  setTimeout(() => splash.remove(), 1450);
+}
+initSplash();
 initStats();
 setLang(lang);
 render();
