@@ -182,7 +182,7 @@ const TUTORIALS = [
   },
   {
     id: "copy-button",
-    cat: "JavaScript", isNew: true,
+    cat: "JavaScript", isNew: false,
     post: "",
     reel: "",
     quiz: [
@@ -248,11 +248,139 @@ const TUTORIALS = [
         "Use the visitor's device preference as the default if no choice is saved."
       ]
     },
-    code: "<button id=\"theme-toggle\" type=\"button\" aria-label=\"Switch theme\">\n  <span aria-hidden=\"true\">☀️</span>\n</button>\n\n<script>\nconst root = document.documentElement;\nconst button = document.querySelector('#theme-toggle');\n\nconst savedTheme = localStorage.getItem('theme');\nconst deviceTheme = matchMedia('(prefers-color-scheme: dark)').matches\n  ? 'dark'\n  : 'light';\n\nfunction applyTheme(theme) {\n  root.dataset.theme = theme;\n  localStorage.setItem('theme', theme);\n  button.setAttribute('aria-pressed', theme === 'dark');\n}\n\napplyTheme(savedTheme || deviceTheme);\n\nbutton.addEventListener('click', () => {\n  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';\n  applyTheme(next);\n});\n</script>\n\n<style>\n:root { --bg: #ffffff; --text: #17221e; }\n:root[data-theme=\"dark\"] { --bg: #0e1513; --text: #ecefe9; }\n\nbody { background: var(--bg); color: var(--text); }\n</style>"
+    code: `<div class="theme-card">
+  <div class="text-content">
+    <span class="label">THEME PREVIEW</span>
+    <h2 class="title">الوضع الداكن والفاتح</h2>
+    <p class="subtitle">اختيار الثيم محفوظ تلقائياً.</p>
+  </div>
+
+  <button id="themeToggle" class="theme-btn" aria-label="تبديل الوضع">
+    ☀️
+  </button>
+</div>
+
+<script>
+const themeToggleBtn = document.getElementById('themeToggle');
+const body = document.body;
+
+// فحص الثيم المحفوظ عند فتح الصفحة
+if (localStorage.getItem('theme') === 'light') {
+  body.classList.add('light-mode');
+  themeToggleBtn.textContent = '🌙';
+} else {
+  themeToggleBtn.textContent = '☀️';
+}
+
+// التبديل عند الضغط
+themeToggleBtn.addEventListener('click', () => {
+  body.classList.toggle('light-mode');
+
+  if (body.classList.contains('light-mode')) {
+    themeToggleBtn.textContent = '🌙';
+    localStorage.setItem('theme', 'light');
+  } else {
+    themeToggleBtn.textContent = '☀️';
+    localStorage.setItem('theme', 'dark');
+  }
+});
+</script>
+
+<style>
+:root {
+  --card-bg: #111815;
+  --text-main: #ffffff;
+  --text-sub: #a0aba5;
+  --border-color: #ffffff;
+}
+
+body.light-mode {
+  --card-bg: #ffffff;
+  --text-main: #111815;
+  --text-sub: #4b5563;
+  --border-color: #111815;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: transparent;
+}
+
+.theme-card {
+  background: var(--card-bg);
+  border-radius: 28px;
+  padding: 40px 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 60px;
+  min-width: 480px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.text-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.label {
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+  color: var(--text-sub);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.subtitle {
+  font-size: 1.2rem;
+  color: var(--text-sub);
+}
+
+.theme-btn {
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  border: 2px solid var(--border-color);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 2.2rem;
+  transition: transform 0.2s ease, border-color 0.3s ease;
+  flex-shrink: 0;
+}
+
+.theme-btn:hover {
+  transform: scale(1.08);
+}
+
+.theme-btn:active {
+  transform: scale(0.95);
+}
+</style>`
   },
   {
     id: "emoji-rating",
-    isNew: true,
+    isNew: false,
     post: "https://www.instagram.com/p/DgiVS_BmpKV/?gwpx=MXF1N3JvNzRiNmoxYw==",
     reel: "",
     title: { ar: "كيف تعمل تقييم بالإيموجي", en: "How to make an emoji rating slider" },
@@ -340,7 +468,7 @@ update();
   },
   {
     id: "grayscale-hover-gallery",
-    cat: "CSS", isNew: true,
+    cat: "CSS", isNew: false,
     post: "https://www.instagram.com/p/DgaIvDbEYBp/?fqnt=ZmVhMWE0bTNiNXVj",
     reel: "", 
     title: { ar: "كيف تعمل معرض صور يتلوّن عند المرور", en: "How to make a grayscale hover gallery" },
@@ -405,7 +533,7 @@ update();
     height: clamp(110px, 35vw, 145px);
   }
 }`
-  }
+  },
 ];
 
 const ROADMAP = [

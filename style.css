@@ -878,13 +878,13 @@ nav.open a:nth-child(4) {
   color: #17221e;
 }
 .theme-toggle-kicker {
-  color: #9bbfa9;
+  color: #6ba07f;
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
 }
 .theme-toggle-card[data-theme-demo="light"] .theme-toggle-kicker {
-  color: #3f7357;
+  color: #3d6651;
 }
 .theme-toggle-card h3 {
   margin: 4px 0;
