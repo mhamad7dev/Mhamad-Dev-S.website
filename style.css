@@ -164,17 +164,18 @@ main {
   height: 156px;
   overflow: hidden;
   border-radius: 50%;
-  border: 1px solid var(--ac);
+  border: 2px solid var(--ac);
   box-shadow:
     0 0 0 7px var(--card),
     0 24px 60px rgba(var(--acrgb), 0.22);
 }
 .avatar img {
   position: absolute;
-  width: 196px;
-  max-width: none;
-  left: -20px;
+  width: 100%;
+  height: 100%;
+  left: 0;
   top: 0;
+  object-fit: cover;
 }
 h1 {
   margin-top: 20px;
