@@ -212,8 +212,8 @@ const TUTORIALS = [
   {
     id: "theme-toggle",
     cat: "JavaScript",
-    isNew: true,
-    latest: true,
+    isNew: false,
+    latest: false,
     post: "",
     reel: "",
     quiz: [
@@ -533,6 +533,167 @@ update();
     height: clamp(110px, 35vw, 145px);
   }
 }`
+  },
+  {
+    id: "async-await-data",
+    cat: "JavaScript",
+    isNew: true,
+    latest: true,
+    post: "",
+    reel: "https://www.instagram.com/reel/DhITGmAN6YW/?dmpr=czAwbXp2bHUwczgz",
+    asyncDemo: true,
+    title: { ar: "شرح async/await: تحميل البيانات ومعالجة الخطأ", en: "async/await: loading data and handling errors" },
+    desc: {
+      ar: "تعلّم انتظار عملية غير متزامنة، التعامل مع الخطأ، ثم استقبال بيانات الزائر.",
+      en: "Learn to wait for an asynchronous task, handle an error, and then collect visitor details."
+    },
+    steps: {
+      ar: [
+        "الدالة التي نضع قبلها async تُرجع Promise، ونستخدم await داخلها لانتظار النتيجة.",
+        "اضغط «تحميل البيانات»: المحاولة الأولى ستفشل عمدًا لتجربة catch.",
+        "اضغط مرة ثانية: ستنجح المحاكاة ويظهر نموذج الاسم والعمر والمدينة.",
+        "استخدم try لتنفيذ الطلب، وcatch لعرض الخطأ بدل توقف البرنامج.",
+        "يعمل finally بعد النجاح أو الفشل؛ هنا نعيد تفعيل زر التحميل.",
+        "هذه معاينة تعليمية تحاكي طلب الشبكة حتى تكون النتيجة ثابتة، وليست اتصالًا بخادم حقيقي."
+      ],
+      en: [
+        "A function marked async returns a Promise. Use await inside it to wait for the result.",
+        "Click “Load data”: the first attempt intentionally fails so you can see catch in action.",
+        "Click again: the simulation succeeds and reveals the name, age, and city form.",
+        "Use try for the request and catch to show an error instead of stopping the program.",
+        "finally runs after success or failure; here it re-enables the load button.",
+        "This learning preview simulates a network request for a predictable result; it does not contact a real server."
+      ]
+    },
+    demoLabels: {
+      ar: {
+        badge: "تجربة تفاعلية",
+        title: "حمّل البيانات ثم أدخل معلوماتك",
+        load: "تحميل البيانات",
+        waiting: "اضغط على الزر لبدء التحميل.",
+        loading: "جاري تحميل البيانات...",
+        success: "نجح التحميل! أدخل بياناتك:",
+        error: "تعذر تحميل البيانات. جرّب مرة ثانية.",
+        name: "الاسم",
+        age: "العمر",
+        city: "المدينة",
+        submit: "عرض بياناتي",
+        greeting: "أهلًا",
+        years: "سنة، من",
+        result: "تم استلام بياناتك:"
+      },
+      en: {
+        badge: "Interactive demo",
+        title: "Load data, then enter your details",
+        load: "Load data",
+        waiting: "Press the button to start loading.",
+        loading: "Loading data...",
+        success: "Loaded! Enter your details:",
+        error: "Could not load data. Try again.",
+        name: "Name",
+        age: "Age",
+        city: "City",
+        submit: "Show my details",
+        greeting: "Hello",
+        years: "years old, from",
+        result: "Your details were received:"
+      }
+    },
+    code: `<div class="demo async-demo">
+  <div class="async-card">
+    <span class="async-badge">تجربة تفاعلية</span>
+    <h3>حمّل البيانات ثم أدخل معلوماتك</h3>
+    <button class="btn" id="load-data">تحميل البيانات</button>
+    <p id="status" aria-live="polite">اضغط على الزر لبدء التحميل.</p>
+
+    <form class="async-user-form" id="visitor-form" hidden>
+      <label>الاسم <input name="name" required></label>
+      <label>العمر <input name="age" type="number" min="1" max="120" required></label>
+      <label>المدينة <input name="city" required></label>
+      <button class="btn" type="submit">عرض بياناتي</button>
+    </form>
+    <p id="result" aria-live="polite" hidden></p>
+  </div>
+</div>
+
+<style>
+.demo.async-demo {
+  display: grid;
+  place-items: center;
+  min-height: 270px;
+  padding: 18px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 85% 15%, rgba(216, 195, 154, .45), transparent 38%),
+    linear-gradient(135deg, #254a3c, #12221c 68%);
+}
+.async-card {
+  width: min(100%, 600px);
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 18px;
+  background: rgba(10, 16, 14, .72);
+  color: #ecefe9;
+}
+.async-badge { color: #d8c39a; font-size: .8rem; font-weight: 700; }
+.async-card h3 { margin: 3px 0 12px; font-size: 1.15rem; }
+.async-user-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.async-user-form label { display: grid; gap: 4px; color: #c6d4cc; }
+.async-user-form input {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+  font: inherit;
+}
+.async-user-form button { grid-column: 1 / -1; justify-self: start; }
+.async-demo [hidden] { display: none !important; }
+@media (max-width: 560px) {
+  .async-user-form { grid-template-columns: 1fr; }
+  .async-user-form button { grid-column: auto; }
+}
+</style>
+
+<script>
+let attempts = 0;
+const loadButton = document.querySelector("#load-data");
+const status = document.querySelector("#status");
+const form = document.querySelector("#visitor-form");
+const result = document.querySelector("#result");
+
+async function fetchUserData() {
+  await new Promise(resolve => setTimeout(resolve, 700));
+  attempts += 1;
+  if (attempts === 1) throw new Error("تعذر تحميل البيانات");
+  return { ready: true };
+}
+
+loadButton.addEventListener("click", async () => {
+  loadButton.disabled = true;
+  status.textContent = "جاري تحميل البيانات...";
+  try {
+    await fetchUserData();
+    status.textContent = "نجح التحميل! أدخل بياناتك:";
+    form.hidden = false;
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    loadButton.disabled = false;
+  }
+});
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const details = new FormData(form);
+  result.textContent = \`أهلًا \${details.get("name")}، عمرك \${details.get("age")} سنة ومن \${details.get("city")}.\`;
+});
+</script>`
   },
 ];
 

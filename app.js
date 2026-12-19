@@ -132,6 +132,22 @@ const list = () => {
   return r.length ? r.map(t => `<a class="card tut" href="#learn/${t.id}"><span class="th"><b>${L(t.title)}</b>${t.isNew ? `<em class="new">${T("new")}</em>` : ""}</span><small>${L(t.desc)}</small>${t.cat ? `<span class="tag">${t.cat}</span>` : ""}</a>`).join("") : `<p class="mu">${T("none")}</p>`;
 };
 const chips = () => [["", T("all")], ...cats().map(c => [c, c])].map(([v, n]) => `<button class="chip glass${v === cat ? " on" : ""}" data-c="${v}">${n}</button>`).join("");
+const asyncAwaitDemo = t => {
+  const labels = L(t.demoLabels);
+  return `<div class="demo async-demo"><div class="async-card">
+    <span class="async-badge">${labels.badge}</span>
+    <h3>${labels.title}</h3>
+    <button class="btn" id="load-data" type="button">${labels.load}</button>
+    <p class="async-status" id="status" aria-live="polite">${labels.waiting}</p>
+    <form class="async-user-form" id="visitor-form" hidden>
+      <label>${labels.name}<input name="name" autocomplete="name" required></label>
+      <label>${labels.age}<input name="age" type="number" min="1" max="120" inputmode="numeric" required></label>
+      <label>${labels.city}<input name="city" autocomplete="address-level2" required></label>
+      <button class="btn" type="submit">${labels.submit}</button>
+    </form>
+    <p class="async-result" id="result" aria-live="polite" hidden></p>
+  </div></div>`;
+};
 
 const tutorial = t => `
 <section class="view">
@@ -139,7 +155,7 @@ const tutorial = t => `
   <h2>${L(t.title)}</h2>
   <p class="mu">${L(t.desc)}</p>
   <div class="acts">${mediaLinks(t)}<button class="btn ghost" id="share">${T("share")}</button><button class="btn ghost" id="share-card">${T("share_card")}</button></div>
-  ${t.demo || ""}
+  ${t.asyncDemo ? asyncAwaitDemo(t) : t.demo || ""}
   ${t.controls ? `<div class="play glass"><b>${T("try")}</b>${t.controls.map(c => `<label><span>${L(c.label)}</span><input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" value="${c.value}"><output id="v-${c.id}"></output></label>`).join("")}</div>` : ""}
   ${t.img ? `<img class="tut-img" src="${t.img}" alt="${L(t.title)}">` : ""}
   <ol>${L(t.steps).map(s => `<li>${s}</li>`).join("")}</ol>
@@ -359,6 +375,44 @@ function initTutorial(t) {
     code.innerHTML = highlightCode(value);
   };
   showCode(t.code);
+  if (t.asyncDemo && demo) {
+    const labels = L(t.demoLabels);
+    const loadButton = demo.querySelector("#load-data");
+    const status = demo.querySelector("#status");
+    const form = demo.querySelector("#visitor-form");
+    const result = demo.querySelector("#result");
+    let attempts = 0;
+    const fetchUserData = async () => {
+      await new Promise(resolve => setTimeout(resolve, 700));
+      attempts += 1;
+      if (attempts === 1) throw new Error(labels.error);
+      return { ready: true };
+    };
+    loadButton.onclick = async () => {
+      loadButton.disabled = true;
+      status.textContent = labels.loading;
+      try {
+        await fetchUserData();
+        status.textContent = labels.success;
+        form.hidden = false;
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        loadButton.disabled = false;
+      }
+    };
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const details = new FormData(form);
+      const name = details.get("name");
+      const age = details.get("age");
+      const city = details.get("city");
+      result.textContent = lang === "ar"
+        ? `${labels.result} ${labels.greeting} ${name}، عمرك ${age} ${labels.years} ${city}.`
+        : `${labels.result} ${labels.greeting} ${name}, ${age} ${labels.years} ${city}.`;
+      result.hidden = false;
+    });
+  }
   if (t.id === "theme-toggle" && demo) {
     const card = demo.querySelector("[data-theme-demo]");
     const button = demo.querySelector(".theme-toggle-button");
