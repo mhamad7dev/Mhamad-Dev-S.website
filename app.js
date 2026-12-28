@@ -79,8 +79,8 @@ const suggest = () => `<div class="card sg glass">
 
 const mediaLinks = (t, className = "btn") =>
   `${t.reel ? `<a class="${className}" href="${t.reel}" target="_blank" rel="noopener">${T("reel")}</a>` : ""}${t.post ? `<a class="${className}" href="${t.post}" target="_blank" rel="noopener">${T("post")}</a>` : ""}`;
-const ACC = [["sage", "#9bbfa9"], ["gold", "#d8c39a"], ["blue", "#8fb4de"], ["orange", "#f0a35e"]];
-const accRow = () => `<div class="acc"><span>${T("color")}</span>${ACC.map(([name, color]) => `<button type="button" data-accent="${name}" style="--c:${color}" class="${root.dataset.accent === name ? "on" : ""}" aria-label="${name}"></button>`).join("")}</div>`;
+const ACC = [["sage", "#9bbfa9"], ["gold", "#d8c39a"], ["blue", "#8fb4de"], ["orange", "#f0a35e"], ["frost", "#a9d9f5"]];
+const accRow = () => `<div class="acc"><span>${T("color")}</span>${ACC.map(([name, color]) => `<button type="button" data-accent="${name}" style="--c:${color}" class="${root.dataset.accent === name ? "on" : ""}" aria-label="${name === "frost" ? (lang === "ar" ? "أزرق ثلجي مع تأثير الثلج" : "Ice blue with snowfall") : name}" title="${name === "frost" ? (lang === "ar" ? "ثلجي + ثلج" : "Frost + snow") : name}"></button>`).join("")}</div>`;
 const installRow = () => `<button type="button" class="inst" id="inst">${T("install")}</button>`;
 const latest = () => {
   const t = TUTORIALS.find(item => item.latest) || TUTORIALS[TUTORIALS.length - 1];
@@ -263,17 +263,22 @@ const asyncAwaitDemo = t => {
 };
 
 const tutorial = t => `
-<section class="view">
+<section class="view tutorial-page">
   <a class="back" href="#learn">${T("back")}</a>
-  <h2>${esc(L(t.title))}</h2>
-  <p class="mu">${esc(L(t.desc))}</p>
-  <div class="acts">${mediaLinks(t)}<button class="btn ghost" id="share">${T("share")}</button><button class="btn ghost" id="share-card">${T("share_card")}</button></div>
-  ${t.asyncDemo ? asyncAwaitDemo(t) : (L(t.demo) || "")}
-  ${t.controls ? `<div class="play glass"><b>${T("try")}</b>${t.controls.map(c => `<label><span>${esc(L(c.label))}</span><input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" value="${c.value}"><output id="v-${c.id}"></output></label>`).join("")}</div>` : ""}
-  ${t.img ? `<img class="tut-img" src="${t.img}" alt="${esc(L(t.title))}" loading="lazy" decoding="async">` : ""}
-  <ol>${L(t.steps).map(s => `<li>${esc(s)}</li>`).join("")}</ol>
-  <div class="code"><button class="copy glass" id="copy">${T("copy")}</button><pre><code id="code">${esc(t.code)}</code></pre></div>
-  ${quiz(t)}
+  <header class="lesson-head glass">
+    <div class="lesson-kicker"><span class="lesson-mark">MA</span><span>${lang === "ar" ? "دليل تعليمي تفاعلي" : "INTERACTIVE LEARNING GUIDE"}</span>${t.cat ? `<em class="tag">${esc(t.cat)}</em>` : ""}</div>
+    <h2>${esc(L(t.title))}</h2>
+    <p class="mu">${esc(L(t.desc))}</p>
+    <div class="acts">${mediaLinks(t)}<button class="btn ghost" id="share">${T("share")}</button><button class="btn ghost" id="share-card">${T("share_card")}</button></div>
+  </header>
+  <div class="lesson-content">
+    ${(t.asyncDemo ? asyncAwaitDemo(t) : (L(t.demo) || ""))}
+    ${t.controls ? `<div class="play glass"><b>${T("try")}</b>${t.controls.map(c => `<label><span>${esc(L(c.label))}</span><input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" value="${c.value}"><output id="v-${c.id}"></output></label>`).join("")}</div>` : ""}
+    ${t.img ? `<figure class="lesson-figure"><img class="tut-img" src="${t.img}" alt="${esc(L(t.title))}" loading="lazy" decoding="async"><figcaption>${lang === "ar" ? "معاينة تطبيقية للشرح" : "Tutorial visual preview"}</figcaption></figure>` : ""}
+    <section class="lesson-section"><div class="section-heading"><span>01</span><h3>${lang === "ar" ? "خطوات التطبيق" : "Step-by-step guide"}</h3></div><ol class="lesson-steps">${L(t.steps).map(s => `<li>${esc(s)}</li>`).join("")}</ol></section>
+    <section class="lesson-section code-section"><div class="section-heading"><span>02</span><h3>${lang === "ar" ? "الكود المستخدم" : "Code used"}</h3></div><div class="code"><div class="code-top"><span><i></i><i></i><i></i><b>${t.cat ? esc(t.cat) : "CODE"}</b></span><button class="copy glass" id="copy">${T("copy")}</button></div><pre><code id="code">${esc(t.code)}</code></pre></div></section>
+    ${quiz(t) ? `<section class="lesson-section"><div class="section-heading"><span>03</span><h3>${lang === "ar" ? "اختبر فهمك" : "Check your understanding"}</h3></div>${quiz(t)}</section>` : ""}
+  </div>
   ${tnav(t)}
   ${suggest()}
 </section>`;
@@ -282,8 +287,13 @@ const views = {
   daily: dailyQuizView,
   home: () => `
 <section class="hero">
-  <div class="avatar"><img src="${SITE.photo}" alt="${esc(SITE.name)}" fetchpriority="high" decoding="async"></div>
-  <h1 class="nm" aria-label="${esc(SITE.name)}"><span class="nm-t" aria-hidden="true">${[...SITE.name].map((ch, i) => ch === " " ? '<span class="sp"> </span>' : `<span class="ch" style="--k:${i}">${esc(ch)}</span>`).join("")}</span><span class="nm-box" aria-hidden="true"><i></i><i></i><i></i><i></i></span></h1>
+  <div class="avatar-stage" aria-label="${esc(SITE.name)}">
+    <span class="orbit orbit-a"></span><span class="orbit orbit-b"></span>
+    <span class="orbit-dot dot-a"></span><span class="orbit-dot dot-b"></span>
+    <div class="avatar"><img src="${SITE.photo}" alt="${esc(SITE.name)}" fetchpriority="high" decoding="async" onerror="this.style.display='none'"><span class="avatar-fallback" aria-hidden="true">MA</span></div>
+    <span class="stage-chip chip-top">HTML <i>•</i> CSS</span><span class="stage-chip chip-bottom">JavaScript <i>✳</i></span>
+  </div>
+  <h1 class="nm" aria-label="${esc(SITE.name)}"><span class="nm-t">${esc(SITE.name)}</span><span class="nm-accent" aria-hidden="true"></span></h1>
   <p class="role">${esc(SITE.role)}</p>
   <p class="bio">${esc(L(SITE.bio))}</p>
   <div class="btns">
@@ -305,9 +315,9 @@ ${channel()}`,
   projects: () => `<section class="view"><h2>${T("projects")}</h2>${swipe()}</section>${channel()}`,
   contact: () => `<section class="view"><h2>${T("contact")}</h2><p class="mu">${T("contact_sub")}</p>
 <div class="cl-list">${CONTACT.map(c => `<a class="glass cl" href="${c.url}" target="_blank" rel="noopener"><span class="ico glass">${IC[c.icon]}</span><span class="tx"><b>${esc(L(c.title))}</b><small>${esc(c.handle)}</small></span><span class="go">↗</span></a>`).join("")}</div></section>`,
-  learn: () => `<section class="view"><h2>${T("learn")}</h2>
-<input class="search glass" id="q" type="search" placeholder="${T("search")}" value="${esc(q)}">
-${cats().length > 1 ? `<div class="chips">${chips()}</div>` : ""}
+  learn: () => `<section class="view learn-page"><header class="page-intro glass"><span class="eyebrow">${lang === "ar" ? "LEARN • BUILD • REPEAT" : "LEARN • BUILD • REPEAT"}</span><h2>${T("learn")}</h2><p class="mu">${lang === "ar" ? "شروحات عملية مختصرة، أمثلة تفاعلية، وأكواد جاهزة لتجرّب بنفسك." : "Practical explanations, interactive examples, and ready-to-try code."}</p><div class="learn-stats"><span><b>${TUTORIALS.length}</b><small>${lang === "ar" ? "شرح متاح" : "Tutorials"}</small></span><span><b>${cats().length}</b><small>${lang === "ar" ? "تصنيفات" : "Topics"}</small></span></div></header>
+<div class="learn-tools"><input class="search glass" id="q" type="search" placeholder="${T("search")}" value="${esc(q)}">
+${cats().length > 1 ? `<div class="chips">${chips()}</div>` : ""}</div>
 <div class="tl">${list()}</div>${suggest()}</section>`,
   roadmap
 };
@@ -693,81 +703,6 @@ function initDailyQuiz() {
   });
 }
 
-let nameT, nameStart, nameFrame, nameResizeBound = false;
-function initName() {
-  clearInterval(nameT);
-  clearTimeout(nameStart);
-  cancelAnimationFrame(nameFrame);
-  const h = $(".nm");
-  if (!h) return;
-  const chars = [...h.querySelectorAll(".ch")], box = h.querySelector(".nm-box");
-  const metrics = () => {
-    const el = $(".nm");
-    if (!el) return;
-    const nr = el.getBoundingClientRect();
-    el.style.setProperty("--tw", nr.width + "px");
-    el.querySelectorAll(".ch").forEach(c => c.style.setProperty("--x", c.getBoundingClientRect().left - nr.left + "px"));
-  };
-  metrics();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(metrics);
-  if (!nameResizeBound) {
-    addEventListener("resize", metrics);
-    nameResizeBound = true;
-  }
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  let busy = false;
-  const place = i => {
-    const hr = h.getBoundingClientRect(), r = chars[i].getBoundingClientRect();
-    box.style.cssText = `left:${r.left - hr.left - 3}px;top:${r.top - hr.top + r.height * 0.14}px;width:${r.width + 6}px;height:${r.height * 0.72}px`;
-    chars.forEach((x, j) => x.classList.toggle("on", j === i));
-  };
-  const sweep = async () => {
-    if (busy || !document.body.contains(h)) return;
-    busy = true; h.classList.add("run");
-    for (let i = 0; i < chars.length; i++) { place(i); await new Promise(r => setTimeout(r, 170)); }
-    h.classList.remove("run"); chars.forEach(x => x.classList.remove("on"));
-    busy = false;
-  };
-  const startSweep = () => {
-    if (!document.body.contains(h)) return;
-    metrics();
-    nameStart = setTimeout(sweep, 260);
-    nameT = setInterval(sweep, 7000);
-    h.addEventListener("touchstart", sweep, { passive: true });
-    h.addEventListener("mouseenter", sweep);
-  };
-  h.classList.add("decode");
-  const symbols = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!<>-_\\/[]{}=+*^?#";
-  const charDelay = 65, resolveAfter = 650;
-  const started = performance.now();
-  const decode = now => {
-    if (!document.body.contains(h)) {
-      h.classList.remove("decode");
-      chars.forEach(char => delete char.dataset.scramble);
-      return;
-    }
-    let complete = true;
-    chars.forEach((char, i) => {
-      if (now - started - i * charDelay >= resolveAfter) {
-        char.dataset.scramble = char.textContent;
-      } else {
-        char.dataset.scramble = symbols[Math.floor(Math.random() * symbols.length)];
-        complete = false;
-      }
-    });
-    if (complete) {
-      h.classList.remove("decode");
-      chars.forEach(char => delete char.dataset.scramble);
-      startSweep();
-      return;
-    }
-    nameFrame = requestAnimationFrame(decode);
-  };
-  splashReady.then(() => {
-    if (document.body.contains(h)) nameFrame = requestAnimationFrame(decode);
-  });
-}
-
 function initLearn() {
   const qi = $("#q");
   if (!qi) return;
@@ -835,7 +770,6 @@ function render() {
   if (p === "daily") initDailyQuiz();
   if (p === "home") loadVisitorCount();
   initLearn();
-  initName();
   wireSuggestForm();
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.hash === "#" + p));
   $("#nav").classList.remove("open");
@@ -914,6 +848,34 @@ async function loadVisitorCount() {
 
 try { root.dataset.theme = localStorage.getItem("theme") || "dark"; } catch (e) { root.dataset.theme = "dark"; }
 try { root.dataset.accent = localStorage.getItem("accent") || "sage"; } catch (e) { root.dataset.accent = "sage"; }
+// One tiny, CSS-only seasonal layer. Keep it dormant unless a seasonal accent is selected.
+const particleLayer = (() => {
+  let layer = document.getElementById("season-particles");
+  if (!layer) {
+    layer = document.createElement("div");
+    layer.id = "season-particles";
+    layer.setAttribute("aria-hidden", "true");
+    layer.innerHTML = Array.from({ length: 18 }, (_, i) =>
+      `<i style="--x:${(i * 47 + 7) % 100}%;--delay:${(i * 1.17) % 15}s;--duration:${16 + (i % 7) * 2}s;--drift:${(i % 2 ? 1 : -1) * (14 + i % 26)}px;--size:${7 + (i % 5) * 2}px;--sway:${(i % 2 ? 1 : -1) * (18 + i % 24)}px;--spin:${(i % 2 ? 1 : -1) * (220 + i % 5 * 70)}deg"><span></span></i>`
+    ).join("");
+    document.body.appendChild(layer);
+  }
+  return layer;
+})();
+const applySeasonalEffect = accent => {
+  const seasons = ["frost", "orange", "gold", "blue", "sage"];
+  document.body.dataset.season = accent;
+  document.body.classList.toggle("season-active", seasons.includes(accent));
+  particleLayer.dataset.effect = accent;
+  // Restart only the decorative CSS animation; no canvas, timers, or animation loop.
+  particleLayer.classList.remove("season-refresh");
+  void particleLayer.offsetWidth;
+  particleLayer.classList.add("season-refresh");
+};
+applySeasonalEffect(root.dataset.accent);
+document.addEventListener("visibilitychange", () => {
+  particleLayer.classList.toggle("particles-paused", document.hidden);
+});
 $("#theme").innerHTML = IC.sun + IC.moon;
 $("#theme").onclick = event => {
   const t = root.dataset.theme === "dark" ? "light" : "dark";
@@ -966,6 +928,7 @@ $("#nav").onclick = async e => {
   const button = e.target.closest("[data-accent]");
   if (button) {
     root.dataset.accent = button.dataset.accent;
+    applySeasonalEffect(button.dataset.accent);
     try { localStorage.setItem("accent", button.dataset.accent); } catch (error) {}
     document.querySelectorAll(".acc [data-accent]").forEach(item => item.classList.toggle("on", item === button));
     return;

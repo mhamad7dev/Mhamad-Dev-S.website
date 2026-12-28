@@ -1,5 +1,5 @@
 // خدمة العمل بدون إنترنت: stale-while-revalidate مع عزل آمن للنسخ.
-const V = "ma-v55";
+const V = "ma-v64";
 const CORE_ASSETS = [
   "./",
   "index.html",
