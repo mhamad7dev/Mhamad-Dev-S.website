@@ -49,7 +49,7 @@ const SITE = {
   photo: "assets/me.webp",
   instagram: "https://www.instagram.com/mhamad.adil.dev",
   github: "https://github.com/mhamad7dev",
-  telegram: "https://t.me/Mhamad7Dev",
+  telegram: "",
   dm: "https://ig.me/m/mhamad.adil.dev",
   stats: "mhamad7dev"
 };
