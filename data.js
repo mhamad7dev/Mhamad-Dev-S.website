@@ -40,7 +40,7 @@ const UI = {
 };
 
 const SITE = {
-  name: "Mohamed Adel",
+  name: "Mhamad Adil",
   role: "Front-end Developer & Designer",
   bio: {
     ar: "بصمّم وبطوّر مواقع جذابة بتتجاوب مع كل أنواع الشاشات. عم إتعلّم الباك إند باستمرار (APIs وربط المواقع بقواعد البيانات)، وخطتي الجاية تصميم برامج أندرويد متكاملة.",
@@ -98,8 +98,8 @@ const PROJECTS = [
   {
     title: "Front-end Portfolio",
     desc: {
-      ar: "موقع بورتفوليو بسيط وجميل، مبني بـ HTML و CSS و JavaScript. يعرض المشاريع بشكل جذاب وبتجاوب مع جميع احجام الشاشات.",
-      en: "A simple and beautiful portfolio website, built with HTML, CSS, and JavaScript. It showcases projects and adapts to all screen sizes."
+      ar: "موقع بورتفوليو بسيط وجميل، يعرض المشاريع بشكل جذاب وبتجاوب مع جميع احجام الشاشات.",
+      en: "A simple and beautiful portfolio website, It showcases projects and adapts to all screen sizes."
     },
     img: "assets/Simple portfolio.webp",
     fit: "contain",
@@ -110,14 +110,26 @@ const PROJECTS = [
   {
     title: "Clock Project",
     desc: {
-      ar: "مشروع ساعة رقمية بتصميم جذاب، مبني بـ HTML و CSS و JavaScript، يعرض الوقت الحالي بشكل دقيق ويتجاوب مع كل الشاشات.",
-      en: "A digital clock project built with HTML, CSS, and JavaScript, displaying the current time accurately across screen sizes."
+      ar: "مشروع ساعة رقمية بتصميم جذاب، يعرض الوقت الحالي بشكل دقيق ويتجاوب مع كل الشاشات.",
+      en: "A digital clock project, displaying the current time accurately across screen sizes."
     },
     img: "assets/Simple Clock Project.webp",
     fit: "contain",
     tags: ["HTML", "CSS", "JavaScript", "Responsive"],
     live: "https://mhamad7dev.github.io/Digital-Clock/",
     code: "https://github.com/mhamad7dev/Digital-Clock"
+  },
+  {
+    title: "Age Calculator",
+    desc: {
+      ar: "مشروع حاسبة العمر الدقيقة, بتصميم نيون جاذب للأنظار.",
+      en: "A Precise Age Calculator Project, With an Eye-Catching Neon Design"
+    },
+    img: "assets/Age-Culculator.webp",
+    fit: "contain",
+    tags: ["HTML", "CSS", "JavaScript", "Responsive"],
+    live: "https://mhamad7dev.github.io/Neon-Form-Age-Calculator/",
+    code: "https://github.com/mhamad7dev/Neon-Form-Age-Calculator"
   }
 ];
 
