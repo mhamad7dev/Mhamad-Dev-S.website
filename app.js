@@ -421,34 +421,54 @@ async function shareTutorialCard(t) {
     canvas.width = 1080;
     canvas.height = 1920;
     const ctx = canvas.getContext("2d");
+    // اقرأ ألوان الموقع الحالية حتى تتطابق بطاقة المشاركة مع الثيم واللون المختارين.
+    const theme = getComputedStyle(document.documentElement);
+    const color = name => theme.getPropertyValue(name).trim();
+    const bg = color("--bg") || "#0e1513";
+    const tx = color("--tx") || "#ecefe9";
+    const muted = color("--mu") || "#9aa8a1";
+    const accent = color("--ac") || "#9bbfa9";
+    const accent2 = color("--ac2") || "#d8c39a";
+    const panel = color("--card") || "rgba(255,255,255,.05)";
+    const border = color("--bd") || "rgba(255,255,255,.14)";
+
     const gradient = ctx.createLinearGradient(0, 0, 1080, 1920);
-    gradient.addColorStop(0, "#152a22");
-    gradient.addColorStop(0.55, "#0e1513");
-    gradient.addColorStop(1, "#26372f");
+    gradient.addColorStop(0, bg);
+    gradient.addColorStop(0.58, accent + "22");
+    gradient.addColorStop(1, bg);
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 1080, 1920);
 
-    ctx.strokeStyle = "rgba(216,195,154,0.55)";
-    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    const glow = ctx.createRadialGradient(850, 230, 20, 850, 230, 650);
+    glow.addColorStop(0, accent + "35");
+    glow.addColorStop(1, accent + "00");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 1080, 1000);
+
+    ctx.strokeStyle = accent + "99";
+    ctx.fillStyle = panel;
     ctx.lineWidth = 3;
     ctx.beginPath();
     canvasRoundRect(ctx, 70, 70, 940, 1780, 46);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#d8c39a";
+    ctx.fillStyle = accent;
     ctx.textAlign = "right";
     ctx.direction = "rtl";
     ctx.font = "700 74px sans-serif";
     ctx.fillText("MA", 940, 175);
+    ctx.fillStyle = muted;
+    ctx.font = "500 27px sans-serif";
+    ctx.fillText(lang === "ar" ? "مشاركة شرح برمجي" : "CODING TUTORIAL", 940, 225);
 
-    ctx.fillStyle = "#ecefe9";
+    ctx.fillStyle = tx;
     ctx.font = "700 58px sans-serif";
     const titleLines = wrapCanvasText(ctx, L(t.title), 820).slice(0, 4);
     let y = 330;
     titleLines.forEach(line => { ctx.fillText(line, 940, y); y += 82; });
 
-    ctx.fillStyle = "#9aa8a1";
+    ctx.fillStyle = muted;
     ctx.font = "400 36px sans-serif";
     ctx.direction = lang === "ar" ? "rtl" : "ltr";
     ctx.textAlign = lang === "ar" ? "right" : "left";
@@ -458,8 +478,8 @@ async function shareTutorialCard(t) {
 
     ctx.direction = "ltr";
     ctx.textAlign = "left";
-    ctx.fillStyle = "rgba(255,255,255,0.055)";
-    ctx.strokeStyle = "rgba(236,239,233,0.14)";
+    ctx.fillStyle = panel;
+    ctx.strokeStyle = border;
     ctx.beginPath();
     canvasRoundRect(ctx, 140, y + 80, 800, 650, 32);
     ctx.fill();
@@ -469,14 +489,14 @@ async function shareTutorialCard(t) {
     ctx.beginPath();
     canvasRoundRect(ctx, 140, y + 80, 800, 650, 32);
     ctx.clip();
-    ctx.fillStyle = "#dfe9e3";
+    ctx.fillStyle = tx;
     ctx.font = "600 31px monospace";
     const codeLines = t.code.replace(/\s+/g, " ").trim().slice(0, 270).split(/(.{0,42}(?:\s|$))/).filter(Boolean).slice(0, 16);
     let codeY = y + 150;
     codeLines.forEach(line => { ctx.fillText(line.trim(), 180, codeY); codeY += 43; });
     ctx.restore();
 
-    ctx.fillStyle = "#d8c39a";
+    ctx.fillStyle = accent;
     ctx.font = "700 38px sans-serif";
     ctx.textAlign = "center";
     ctx.direction = "ltr";
