@@ -79,7 +79,7 @@ const PROJECTS = [
       en: "A fast, mobile-friendly weather app: current conditions, the next few hours, and a weekly forecast."
     },
     img: "assets/weather-app.webp",
-    tags: ["Responsive", "API"],
+    tags: ["HTML","CSS","JavaScript", "Responsive", "API"],
     live: "https://mhamad7dev.github.io/Weather-App/",
     code: "https://github.com/mhamad7dev/Weather-App"
   },
