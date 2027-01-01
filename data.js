@@ -84,30 +84,6 @@ const PROJECTS = [
     code: "https://github.com/mhamad7dev/Weather-App"
   },
   {
-    title: "3D Portfolio",
-    desc: {
-      ar: "موقع بورتفوليو بكيبورد ثلاثي الأبعاد تفاعلي، مبني بـ TypeScript وبيدعم العربي والإنجليزي.",
-      en: "An interactive portfolio with a 3D keyboard, built with TypeScript and supporting Arabic and English."
-    },
-    img: "assets/3d-portfolio.webp",
-    fit: "contain",
-    tags: ["TypeScript", "3D"],
-    live: "",
-    code: "https://github.com/mhamad7dev/3D-PORTFOLIO"
-  },
-  {
-    title: "Front-end Portfolio",
-    desc: {
-      ar: "موقع بورتفوليو بسيط وجميل، يعرض المشاريع بشكل جذاب وبتجاوب مع جميع احجام الشاشات.",
-      en: "A simple and beautiful portfolio website, It showcases projects and adapts to all screen sizes."
-    },
-    img: "assets/Simple portfolio.webp",
-    fit: "contain",
-    tags: ["HTML", "CSS", "JavaScript", "Responsive"],
-    live: "https://mhamad7dev.github.io/Simple-Front-End-Portfolio/",
-    code: "https://github.com/mhamad7dev/Simple-Front-End-Portfolio"
-  },
-  {
     title: "Clock Project",
     desc: {
       ar: "مشروع ساعة رقمية بتصميم جذاب، يعرض الوقت الحالي بشكل دقيق ويتجاوب مع كل الشاشات.",
